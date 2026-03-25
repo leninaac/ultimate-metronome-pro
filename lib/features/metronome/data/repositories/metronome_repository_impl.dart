@@ -17,8 +17,16 @@ class MetronomeRepositoryImpl implements MetronomeRepository {
       _datasource.initialize(tick1Path: tick1Path, tick2Path: tick2Path);
 
   @override
-  Future<void> start({required int intervalMs, required int numerator}) =>
-      _datasource.start(intervalMs: intervalMs, numerator: numerator);
+  Future<void> start({
+    required int intervalMs,
+    required int numerator,
+    required List<bool> mutePattern,
+  }) =>
+      _datasource.start(
+        intervalMs: intervalMs,
+        numerator: numerator,
+        mutePattern: mutePattern,
+      );
 
   @override
   Future<void> stop() => _datasource.stop();

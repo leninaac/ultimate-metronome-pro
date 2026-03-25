@@ -10,10 +10,15 @@ abstract interface class MetronomeNativeDataSource {
     required String tick2Path,
   });
 
-  /// Inicia o metrônomo com o intervalo em ms e o numerador do compasso.
+  /// Inicia o metrônomo com o intervalo em ms, o total de ticks por compasso
+  /// e o padrão de mute por posição dentro de um beat.
+  ///
+  /// [mutePattern] é verificado no engine nativo (scheduling time) para
+  /// garantir zero latência extra. true = soa, false = silêncio.
   Future<void> start({
     required int intervalMs,
     required int numerator,
+    required List<bool> mutePattern,
   });
 
   /// Para o metrônomo e reseta a contagem de batidas.

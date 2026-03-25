@@ -91,7 +91,8 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     if (state.isRunning) return;
     await _startUseCase(
       intervalMs: state.intervalMs,
-      numerator: state.numerator,
+      numerator: state.ticksPerMeasure,
+      mutePattern: state.mutePattern,
     );
     state = state.copyWith(
       isRunning: true,
@@ -126,7 +127,11 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   // ─── Configuração ─────────────────────────────────────────────────────────
 
   Future<void> setBpm(double bpm) async {
-    final applied = await _updateBpmUseCase(bpm: bpm, isRunning: state.isRunning);
+    final applied = await _updateBpmUseCase(
+      bpm: bpm,
+      isRunning: state.isRunning,
+      subdivisionFactor: state.subdivisionFactor,
+    );
     state = state.copyWith(bpm: applied);
     unawaited(_settingsRepository.save(_currentSettings()));
   }
@@ -135,7 +140,11 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     state = state.copyWith(numerator: numerator, currentMeasureCount: 0);
     if (state.isRunning) {
       await _repository.stop();
-      await _startUseCase(intervalMs: state.intervalMs, numerator: state.numerator);
+      await _startUseCase(
+        intervalMs: state.intervalMs,
+        numerator: state.ticksPerMeasure,
+        mutePattern: state.mutePattern,
+      );
       state = state.copyWith(currentBeat: 1);
     }
     unawaited(_settingsRepository.save(_currentSettings()));
@@ -146,8 +155,18 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     unawaited(_settingsRepository.save(_currentSettings()));
   }
 
-  void setSubdivision(int subdivision) =>
-      state = state.copyWith(subdivision: subdivision);
+  Future<void> setSubdivision(int subdivision) async {
+    state = state.copyWith(subdivision: subdivision);
+    if (state.isRunning) {
+      await _repository.stop();
+      await _startUseCase(
+        intervalMs: state.intervalMs,
+        numerator: state.ticksPerMeasure,
+        mutePattern: state.mutePattern,
+      );
+      state = state.copyWith(currentBeat: 1);
+    }
+  }
 
   Future<void> setSounds({
     required String tick1Path,
@@ -176,7 +195,10 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   void _onBeatEvent(BeatEvent event) {
     switch (event) {
       case BeatTickEvent(:final position):
-        state = state.copyWith(currentBeat: position);
+        // O engine envia posições de 1 a ticksPerMeasure.
+        // Convertemos para o beat musical (1 a numerator) para o indicador visual.
+        final beat = ((position - 1) ~/ state.subdivisionFactor) + 1;
+        state = state.copyWith(currentBeat: beat);
       case BeatMeasureEvent():
         _handleMeasureCompletion();
     }

@@ -10,10 +10,13 @@ class UpdateBpmUseCase {
   Future<double> call({
     required double bpm,
     required bool isRunning,
+    required int subdivisionFactor,
   }) async {
     final clamped = bpm.clamp(20.0, 300.0);
     if (isRunning) {
-      await _repository.updateBpm(intervalMs: (60000 / clamped).round());
+      await _repository.updateBpm(
+        intervalMs: (60000 / clamped / subdivisionFactor).round(),
+      );
     }
     return clamped;
   }

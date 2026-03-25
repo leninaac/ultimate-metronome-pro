@@ -9,8 +9,13 @@ abstract interface class MetronomeRepository {
     required String tick2Path,
   });
 
-  /// Inicia o metrônomo com o intervalo em ms e o numerador do compasso.
-  Future<void> start({required int intervalMs, required int numerator});
+  /// Inicia o metrônomo com o intervalo em ms, o total de ticks por compasso
+  /// e o padrão de mute por posição dentro de um beat.
+  Future<void> start({
+    required int intervalMs,
+    required int numerator,
+    required List<bool> mutePattern,
+  });
 
   /// Para o metrônomo e reseta a posição.
   Future<void> stop();

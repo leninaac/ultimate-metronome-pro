@@ -37,10 +37,15 @@ class MetronomeNativeDataSourceImpl implements MetronomeNativeDataSource {
   }
 
   @override
-  Future<void> start({required int intervalMs, required int numerator}) =>
+  Future<void> start({
+    required int intervalMs,
+    required int numerator,
+    required List<bool> mutePattern,
+  }) =>
       _methodChannel.invokeMethod('start', {
         'intervalMs': intervalMs,
         'numerator': numerator,
+        'mutePattern': mutePattern,
       });
 
   @override

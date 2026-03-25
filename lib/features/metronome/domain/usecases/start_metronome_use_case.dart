@@ -6,9 +6,18 @@ class StartMetronomeUseCase {
 
   final MetronomeRepository _repository;
 
-  Future<void> call({required int intervalMs, required int numerator}) {
+  Future<void> call({
+    required int intervalMs,
+    required int numerator,
+    required List<bool> mutePattern,
+  }) {
     assert(intervalMs > 0, 'intervalMs deve ser positivo');
     assert(numerator > 0, 'numerator deve ser positivo');
-    return _repository.start(intervalMs: intervalMs, numerator: numerator);
+    assert(mutePattern.isNotEmpty, 'mutePattern não pode ser vazio');
+    return _repository.start(
+      intervalMs: intervalMs,
+      numerator: numerator,
+      mutePattern: mutePattern,
+    );
   }
 }
