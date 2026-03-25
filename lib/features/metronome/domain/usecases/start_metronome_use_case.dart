@@ -1,0 +1,14 @@
+import 'package:ultimate_metronome_pro/features/metronome/domain/repositories/metronome_repository.dart';
+
+/// Inicia o metrônomo validando os parâmetros de domínio.
+class StartMetronomeUseCase {
+  const StartMetronomeUseCase(this._repository);
+
+  final MetronomeRepository _repository;
+
+  Future<void> call({required int intervalMs, required int numerator}) {
+    assert(intervalMs > 0, 'intervalMs deve ser positivo');
+    assert(numerator > 0, 'numerator deve ser positivo');
+    return _repository.start(intervalMs: intervalMs, numerator: numerator);
+  }
+}

@@ -1,12 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:flutter_modular/flutter_modular.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/metronome/metronome_controller.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/timer/timer_controller.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
+import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/app_bar/custom_app_bar_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/background/app_background_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/buttons/custom_circular_button_widget.dart';
@@ -16,32 +15,34 @@ import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents
 import 'package:ultimate_metronome_pro/features/presenter/widgets/paints/custom_circle_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
 
-import '../../../../consts/routes/app_routes.dart';
 import '../../../../design_system/dimens/app_spacing.dart';
 import '../../widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
 import '../../widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
 import '../../widgets/paints/custom_beat_widget.dart';
 
-class HomePage extends StatelessWidget {
-  static const String routePath = AppRoutes.appHomePageRoute;
-
-  static void push() => Modular.to.pushNamed(routePath);
-
-  static void pop() => Modular.to.pop();
-
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Modular.get<MetronomeController>();
-    final timerController = Modular.get<TimerController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metronome = ref.watch(metronomeNotifierProvider);
+    final timer = ref.watch(timerNotifierProvider);
+    final metronomeNotifier = ref.read(metronomeNotifierProvider.notifier);
+    final timerNotifier = ref.read(timerNotifierProvider.notifier);
+
     final screenSize = MediaQuery.of(context).size;
     final smallerDimension = min(screenSize.width, screenSize.height);
     final incrementButtonSize = smallerDimension * 0.12;
     final textPadding = incrementButtonSize * 0.2;
 
+    final isCountdownRunning = timer.isCountdown && timer.isRunning;
+    final isStopwatchRunning = timer.isStopwatch && timer.isRunning;
+
     return AppBackgroundWidget(
-      appBar: CustomAppBarWidget(appBarType: AppBarType.centeredTitle, title: AppStringsPortuguese.appName),
+      appBar: CustomAppBarWidget(
+        appBarType: AppBarType.centeredTitle,
+        title: AppStringsPortuguese.appName,
+      ),
       child: Padding(
         padding: EdgeInsets.only(
           left: AppSpacing.small(context),
@@ -51,10 +52,11 @@ class HomePage extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Observer(
+            // ── Beat indicators ──────────────────────────────────────────
+            Builder(
               builder: (_) {
-                final n = controller.numerator.clamp(1, 16);
-                final activeIndex = controller.visualTickPosition;
+                final n = metronome.numerator.clamp(1, 16);
+                final activeIndex = metronome.currentBeat - 1; // currentBeat is 1-based
 
                 const reservedHeightFactor = 0.12;
 
@@ -66,20 +68,30 @@ class HomePage extends StatelessWidget {
                     return SizedBox(
                       height: reservedHeight,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: constraints.maxWidth * AppDimens.beatIndicatorHorizontalPaddingFactor),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: constraints.maxWidth *
+                              AppDimens.beatIndicatorHorizontalPaddingFactor,
+                        ),
                         child: Row(
                           children: List.generate(n, (index) {
-                            final isActive = index == activeIndex;
-
+                            final isActive =
+                                index == activeIndex && metronome.isRunning;
                             return Expanded(
                               child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: constraints.maxWidth * AppDimens.beatIndicatorItemPaddingFactor),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: constraints.maxWidth *
+                                      AppDimens.beatIndicatorItemPaddingFactor,
+                                ),
                                 child: Center(
                                   child: AspectRatio(
                                     aspectRatio: 1,
                                     child: FractionallySizedBox(
-                                      widthFactor: isActive ? AppDimens.activeBeatIndicatorSizeFactor : AppDimens.inactiveBeatIndicatorSizeFactor,
-                                      heightFactor: isActive ? AppDimens.activeBeatIndicatorSizeFactor : AppDimens.inactiveBeatIndicatorSizeFactor,
+                                      widthFactor: isActive
+                                          ? AppDimens.activeBeatIndicatorSizeFactor
+                                          : AppDimens.inactiveBeatIndicatorSizeFactor,
+                                      heightFactor: isActive
+                                          ? AppDimens.activeBeatIndicatorSizeFactor
+                                          : AppDimens.inactiveBeatIndicatorSizeFactor,
                                       child: CustomBeatWidget(
                                         filled: isActive,
                                         color: Theme.of(context).colorScheme.onSurface,
@@ -97,64 +109,60 @@ class HomePage extends StatelessWidget {
                 );
               },
             ),
+
+            // ── Circle + Play button ──────────────────────────────────────
             Expanded(
               child: LayoutBuilder(
                 builder: (ctx, constraints) {
-                  final diameter = min(constraints.maxWidth, constraints.maxHeight) * 0.75;
+                  final diameter =
+                      min(constraints.maxWidth, constraints.maxHeight) * 0.75;
                   final buttonSize = diameter * 0.225;
 
                   return Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Observer(
-                        builder: (context) {
-                          return CustomCircleWidget(
-                            size: diameter,
-                            duration: timerController.getCountdownDuration(),
-                            innerColor: Theme.of(context).colorScheme.onSurface,
-                            outerColor: Theme.of(context).colorScheme.onSurface,
-                            bpm: controller.bpm.round(),
-                            bpmClicked: () => showModalBottomSheet(
-                              context: context,
-                              builder: (context) {
-                                return CustomBottomSheetWidget(
-                                  content: CustomBpmModalContentWidget(controller: controller),
-                                );
-                              },
-                            ),
-                            tempoLabel: controller.getMusicalTempoFromBpm(controller.bpm),
-                            isCountdownActive: timerController.isCountdownRunning,
-                            isBpmChangeWarning: controller.isBpmChangeWarningActive,
-                            musicalSignature: '${controller.numerator}/${controller.denominator}',
-                          );
-                        },
+                      CustomCircleWidget(
+                        size: diameter,
+                        duration: Duration(
+                          hours: timer.countdownTarget.inHours,
+                          minutes: timer.countdownTarget.inMinutes % 60,
+                          seconds: timer.countdownTarget.inSeconds % 60,
+                        ),
+                        innerColor: Theme.of(context).colorScheme.onSurface,
+                        outerColor: Theme.of(context).colorScheme.onSurface,
+                        bpm: metronome.bpm.round(),
+                        bpmClicked: () => showModalBottomSheet(
+                          context: context,
+                          builder: (context) => const CustomBottomSheetWidget(
+                            content: CustomBpmModalContentWidget(),
+                          ),
+                        ),
+                        tempoLabel: metronome.musicalTempo.label,
+                        isCountdownActive: isCountdownRunning,
+                        isBpmChangeWarning: metronome.isBpmChangeWarningActive,
+                        musicalSignature: metronome.timeSignature,
                       ),
-                      SizedBox(height: constraints.maxHeight * AppDimens.playButtonMarginFactor),
+                      SizedBox(
+                        height: constraints.maxHeight * AppDimens.playButtonMarginFactor,
+                      ),
                       Center(
-                        child: Observer(
-                          builder: (context) {
-                            return CustomCircularButtonWidget(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              iconColor: Theme.of(context).colorScheme.onPrimary,
-                              icon: Icon(!controller.metronomeIsRunning ? Icons.play_arrow : Icons.stop),
-                              size: buttonSize,
-                              borderColor: Theme.of(context).colorScheme.onPrimary,
-                              borderWidth: AppDimens.defaultBorderWidth,
-                              onPressed: () {
-                                if (!controller.metronomeIsRunning) {
-                                  controller.startMetronome();
-                                } else {
-                                  controller.stopMetronome();
-                                  if (timerController.isStopwatchRunning) {
-                                    timerController.pauseStopwatch();
-                                  }
-                                  if (timerController.isCountdownRunning) {
-                                    timerController.pauseCountdownTimer();
-                                    timerController.setTimerType(AppStringsPortuguese.undefined);
-                                  }
-                                }
-                              },
-                            );
+                        child: CustomCircularButtonWidget(
+                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          iconColor: Theme.of(context).colorScheme.onPrimary,
+                          icon: Icon(
+                            metronome.isRunning ? Icons.stop : Icons.play_arrow,
+                          ),
+                          size: buttonSize,
+                          borderColor: Theme.of(context).colorScheme.onPrimary,
+                          borderWidth: AppDimens.defaultBorderWidth,
+                          onPressed: () {
+                            if (!metronome.isRunning) {
+                              metronomeNotifier.start();
+                            } else {
+                              metronomeNotifier.stop();
+                              if (isStopwatchRunning) timerNotifier.pauseStopwatch();
+                              if (isCountdownRunning) timerNotifier.pauseCountdown();
+                            }
                           },
                         ),
                       ),
@@ -163,7 +171,10 @@ class HomePage extends StatelessWidget {
                 },
               ),
             ),
+
             SizedBox(height: AppSpacing.small(context)),
+
+            // ── BPM Slider row ────────────────────────────────────────────
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.medium(context)),
               child: Row(
@@ -185,32 +196,18 @@ class HomePage extends StatelessWidget {
                     size: incrementButtonSize,
                     borderColor: Theme.of(context).colorScheme.onPrimary,
                     borderWidth: AppDimens.defaultBorderWidth,
-                    onPressed: () {
-                      controller.setBpm(controller.bpm - 5);
-                      if (controller.metronomeIsRunning) {
-                        controller.restartMetronome();
-                      }
-                    },
+                    onPressed: () => metronomeNotifier.setBpm(metronome.bpm - 5),
                   ),
                   SizedBox(width: AppSpacing.medium(context)),
                   Expanded(
-                    child: Observer(
-                      builder: (context) {
-                        return Slider(
-                          value: controller.bpm,
-                          min: AppDimens.minBpmSlider,
-                          max: AppDimens.maxBpmSlider,
-                          label: controller.bpm.toInt().toString(),
-                          onChanged: (double value) => controller.setBpm(value),
-                          onChangeEnd: (double value) {
-                            if (controller.metronomeIsRunning) {
-                              controller.restartMetronome();
-                            }
-                          },
-                          activeColor: Theme.of(context).colorScheme.onPrimary,
-                          inactiveColor: Theme.of(context).colorScheme.onTertiary,
-                        );
-                      },
+                    child: Slider(
+                      value: metronome.bpm,
+                      min: AppDimens.minBpmSlider,
+                      max: AppDimens.maxBpmSlider,
+                      label: metronome.bpm.toInt().toString(),
+                      onChanged: metronomeNotifier.setBpm,
+                      activeColor: Theme.of(context).colorScheme.onPrimary,
+                      inactiveColor: Theme.of(context).colorScheme.onTertiary,
                     ),
                   ),
                   SizedBox(width: AppSpacing.medium(context)),
@@ -231,122 +228,112 @@ class HomePage extends StatelessWidget {
                     size: incrementButtonSize,
                     borderColor: Theme.of(context).colorScheme.onPrimary,
                     borderWidth: AppDimens.defaultBorderWidth,
-                    onPressed: () {
-                      controller.setBpm(controller.bpm + 5);
-                      if (controller.metronomeIsRunning) {
-                        controller.restartMetronome();
-                      }
-                    },
+                    onPressed: () => metronomeNotifier.setBpm(metronome.bpm + 5),
                   ),
                 ],
               ),
             ),
+
             SizedBox(height: AppSpacing.large(context)),
 
+            // ── BPM change card ───────────────────────────────────────────
             Card(
               color: Theme.of(context).cardColor,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.cardBorderRadius)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimens.cardBorderRadius),
+              ),
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.medium(context)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GestureDetector(
-                      onTap: () => controller.setEnableBpmChange(!controller.enableBpmChange),
+                      onTap: () => metronomeNotifier.configureBpmChange(
+                        enabled: !metronome.enableBpmChange,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             AppStringsPortuguese.changeBpmLabel,
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                            style: AppTextStyles.regularTextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
                           ),
-                          Observer(
-                            builder: (context) {
-                              return Switch(
-                                value: controller.enableBpmChange,
-                                onChanged: controller.setEnableBpmChange,
-                                activeThumbColor: Theme.of(context).colorScheme.onPrimary,
-                                inactiveTrackColor: Theme.of(context).colorScheme.onTertiary,
-                              );
-                            },
+                          Switch(
+                            value: metronome.enableBpmChange,
+                            onChanged: (v) => metronomeNotifier.configureBpmChange(
+                              enabled: v,
+                            ),
+                            activeThumbColor: Theme.of(context).colorScheme.onPrimary,
+                            inactiveTrackColor:
+                                Theme.of(context).colorScheme.onTertiary,
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(height: AppSpacing.medium(context)),
-                    Observer(
-                      builder: (_) {
-                        if (!controller.enableBpmChange) return const SizedBox.shrink();
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              '${AppStringsPortuguese.measuresToChangeLabel}${controller.measuresToChange}',
-                              style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                            ),
-                            Slider(
-                              value: controller.measuresToChange.toDouble(),
-                              min: AppDimens.minMeasuresToChange,
-                              max: AppDimens.maxMeasuresToChange,
-                              label: '${controller.measuresToChange}',
-                              onChanged: (value) => controller.setMeasuresToChange(value.toInt()),
-                              activeColor: Theme.of(context).colorScheme.onPrimary,
-                              inactiveColor: Theme.of(context).colorScheme.onTertiary,
-                            ),
-                            SizedBox(height: AppSpacing.medium(context)),
-                            Text(
-                              '${AppStringsPortuguese.bpmIncrementLabel}${controller.bpmChangeValue.round()}',
-                              style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                            ),
-                            Slider(
-                              value: controller.bpmChangeValue,
-                              min: AppDimens.minBpmChangeValue,
-                              max: AppDimens.maxBpmChangeValue,
-                              label: '${controller.bpmChangeValue.round()}',
-                              onChanged: controller.setBpmChangeValue,
-                              activeColor: Theme.of(context).colorScheme.onPrimary,
-                              inactiveColor: Theme.of(context).colorScheme.onTertiary,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+                    if (metronome.enableBpmChange) ...[
+                      SizedBox(height: AppSpacing.medium(context)),
+                      Text(
+                        '${AppStringsPortuguese.measuresToChangeLabel}${metronome.measuresToChange}',
+                        style: AppTextStyles.regularTextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                      Slider(
+                        value: metronome.measuresToChange.toDouble(),
+                        min: AppDimens.minMeasuresToChange,
+                        max: AppDimens.maxMeasuresToChange,
+                        label: '${metronome.measuresToChange}',
+                        onChanged: (v) => metronomeNotifier.configureBpmChange(
+                          enabled: true,
+                          measuresToChange: v.toInt(),
+                        ),
+                        activeColor: Theme.of(context).colorScheme.onPrimary,
+                        inactiveColor: Theme.of(context).colorScheme.onTertiary,
+                      ),
+                      SizedBox(height: AppSpacing.medium(context)),
+                      Text(
+                        '${AppStringsPortuguese.bpmIncrementLabel}${metronome.bpmChangeValue.round()}',
+                        style: AppTextStyles.regularTextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                      Slider(
+                        value: metronome.bpmChangeValue,
+                        min: AppDimens.minBpmChangeValue,
+                        max: AppDimens.maxBpmChangeValue,
+                        label: '${metronome.bpmChangeValue.round()}',
+                        onChanged: (v) => metronomeNotifier.configureBpmChange(
+                          enabled: true,
+                          bpmChangeValue: v,
+                        ),
+                        activeColor: Theme.of(context).colorScheme.onPrimary,
+                        inactiveColor: Theme.of(context).colorScheme.onTertiary,
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
-            SizedBox(height: AppSpacing.medium(context)),
-
-            Observer(
-              builder: (_) {
-                if (timerController.isStopwatchRunning) {
-                  final h = timerController.stopwatchHours.toString().padLeft(2, '0');
-                  final m = timerController.stopwatchMinutes.toString().padLeft(2, '0');
-                  final s = timerController.stopwatchSeconds.toString().padLeft(2, '0');
-                  return Text(
-                    '$h:$m:$s',
-                    style: AppTextStyles.appBarTitleTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                  );
-                }
-
-                if (timerController.isCountdownRunning) {
-                  final h = timerController.countdownHours.toString().padLeft(2, '0');
-                  final m = timerController.countdownMinutes.toString().padLeft(2, '0');
-                  final s = timerController.countdownSeconds.toString().padLeft(2, '0');
-                  return Text(
-                    '$h:$m:$s',
-                    style: AppTextStyles.appBarTitleTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                  );
-                }
-
-                return const SizedBox.shrink();
-              },
-            ),
 
             SizedBox(height: AppSpacing.medium(context)),
 
+            // ── Timer display ─────────────────────────────────────────────
+            if (isStopwatchRunning || isCountdownRunning)
+              Text(
+                isStopwatchRunning
+                    ? '${timer.elapsed.inHours.toString().padLeft(2, '0')}:${(timer.elapsed.inMinutes % 60).toString().padLeft(2, '0')}:${(timer.elapsed.inSeconds % 60).toString().padLeft(2, '0')}'
+                    : '${timer.remaining.inHours.toString().padLeft(2, '0')}:${(timer.remaining.inMinutes % 60).toString().padLeft(2, '0')}:${(timer.remaining.inSeconds % 60).toString().padLeft(2, '0')}',
+                style: AppTextStyles.appBarTitleTextStyle(
+                  color: Theme.of(context).colorScheme.onPrimary,
+                ),
+              ),
+
+            SizedBox(height: AppSpacing.medium(context)),
+
+            // ── Stopwatch / Countdown buttons ─────────────────────────────
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -355,26 +342,26 @@ class HomePage extends StatelessWidget {
                   iconColor: Theme.of(context).colorScheme.onPrimary,
                   widget: FittedBox(
                     child: Padding(
-                      padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.001),
+                      padding:
+                          EdgeInsets.all(MediaQuery.of(context).size.width * 0.001),
                       child: Text(
                         AppStringsPortuguese.stopwatch,
-                        style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                        style: AppTextStyles.regularTextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
                     ),
                   ),
                   size: MediaQuery.of(context).size.width * 0.10,
                   borderColor: Theme.of(context).colorScheme.onPrimary,
                   borderWidth: AppDimens.defaultBorderWidth,
-                  onPressed:
-                      () => showModalBottomSheet(
-                        context: context,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) {
-                          return CustomBottomSheetWidget(
-                            content: CustomStopwatchModalContentWidget(controller: timerController),
-                          );
-                        },
-                      ),
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const CustomBottomSheetWidget(
+                      content: CustomStopwatchModalContentWidget(),
+                    ),
+                  ),
                 ),
                 SizedBox(width: AppSpacing.medium(context)),
                 CustomRectangleButtonWidget(
@@ -382,23 +369,24 @@ class HomePage extends StatelessWidget {
                   iconColor: Theme.of(context).colorScheme.onPrimary,
                   widget: FittedBox(
                     child: Padding(
-                      padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.001),
+                      padding:
+                          EdgeInsets.all(MediaQuery.of(context).size.width * 0.001),
                       child: Text(
                         AppStringsPortuguese.countdown,
-                        style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                        style: AppTextStyles.regularTextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
                     ),
                   ),
                   size: MediaQuery.of(context).size.width * 0.10,
                   borderColor: Theme.of(context).colorScheme.onPrimary,
                   borderWidth: AppDimens.defaultBorderWidth,
-                  onPressed:
-                      () => showModalBottomSheet(
-                        context: context,
-                        builder: (context) {
-                          return CustomCountdownModalContentWidget(controller: timerController);
-                        },
-                      ),
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    builder: (context) =>
+                        const CustomCountdownModalContentWidget(),
+                  ),
                 ),
               ],
             ),

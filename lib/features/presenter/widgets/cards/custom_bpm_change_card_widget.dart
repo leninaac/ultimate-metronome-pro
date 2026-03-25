@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 
 import '../../../../design_system/dimens/app_spacing.dart';
-import '../../modules/metronome/metronome_controller.dart';
 import '../sliders/custom_slider_widget.dart';
 import '../styles/app_text_styles.dart';
 
-class BpmChangeCardWidget extends StatelessWidget {
-  final MetronomeController controller;
-
-  const BpmChangeCardWidget({super.key, required this.controller});
+class BpmChangeCardWidget extends ConsumerWidget {
+  const BpmChangeCardWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metronome = ref.watch(metronomeNotifierProvider);
+    final notifier = ref.read(metronomeNotifierProvider.notifier);
+
     return Card(
       color: Theme.of(context).cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -22,7 +23,9 @@ class BpmChangeCardWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GestureDetector(
-              onTap: () => controller.setEnableBpmChange(!controller.enableBpmChange),
+              onTap: () => notifier.configureBpmChange(
+                enabled: !metronome.enableBpmChange,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -32,45 +35,42 @@ class BpmChangeCardWidget extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
-                  Observer(
-                    builder: (_) => Switch(
-                      value: controller.enableBpmChange,
-                      onChanged: controller.setEnableBpmChange,
-                      activeThumbColor: Theme.of(context).colorScheme.onPrimary,
-                      inactiveTrackColor: Theme.of(context).colorScheme.onTertiary,
-                    ),
+                  Switch(
+                    value: metronome.enableBpmChange,
+                    onChanged: (v) =>
+                        notifier.configureBpmChange(enabled: v),
+                    activeThumbColor: Theme.of(context).colorScheme.onPrimary,
+                    inactiveTrackColor: Theme.of(context).colorScheme.onTertiary,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            Observer(
-              builder: (_) {
-                if (!controller.enableBpmChange) return const SizedBox.shrink();
-
-                return Column(
-                  children: [
-                    CustomSliderWidget(
-                      label: 'Compassos antes da mudança',
-                      value: controller.measuresToChange.toDouble(),
-                      min: 1,
-                      max: 32,
-                      divisions: 31,
-                      onChanged: (v) => controller.setMeasuresToChange(v.toInt()),
-                    ),
-                    const SizedBox(height: 12),
-                    CustomSliderWidget(
-                      label: 'Incremento de BPM',
-                      value: controller.bpmChangeValue,
-                      min: -20,
-                      max: 20,
-                      divisions: 40,
-                      onChanged: controller.setBpmChangeValue,
-                    ),
-                  ],
-                );
-              },
-            ),
+            if (metronome.enableBpmChange) ...[
+              const SizedBox(height: 12),
+              CustomSliderWidget(
+                label: 'Compassos antes da mudança',
+                value: metronome.measuresToChange.toDouble(),
+                min: 1,
+                max: 32,
+                divisions: 31,
+                onChanged: (v) => notifier.configureBpmChange(
+                  enabled: true,
+                  measuresToChange: v.toInt(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              CustomSliderWidget(
+                label: 'Incremento de BPM',
+                value: metronome.bpmChangeValue,
+                min: -20,
+                max: 20,
+                divisions: 40,
+                onChanged: (v) => notifier.configureBpmChange(
+                  enabled: true,
+                  bpmChangeValue: v,
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -1,83 +1,56 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ultimate_metronome_pro/app/coordination/session_coordinator.dart';
+import 'package:ultimate_metronome_pro/app/router/router_provider.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/main/themes/app_theme.dart';
-import 'package:ultimate_metronome_pro/main/themes/theme_controller.dart';
+import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
 
-import '../consts/audios/app_audios.dart';
-import '../core/audio_player_service/audio_player_service.dart';
-
-class AppWidget extends StatefulWidget {
+class AppWidget extends ConsumerStatefulWidget {
   const AppWidget({super.key});
 
   @override
-  State<AppWidget> createState() => _AppWidgetState();
+  ConsumerState<AppWidget> createState() => _AppWidgetState();
 }
 
-class _AppWidgetState extends State<AppWidget> {
-
-  late final ThemeController themeController;
-
+class _AppWidgetState extends ConsumerState<AppWidget> {
   @override
   void initState() {
-    _initAudioService();
-
-    themeController = Modular.get<ThemeController>();
-    themeController.loadThemeMode();
-
-
     super.initState();
+    // Inicializa o engine nativo com os paths de áudio configurados.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(metronomeNotifierProvider.notifier).initialize();
+    });
   }
-
-  void _initAudioService() async {
-    final audioService = Modular.get<AudioPlayerService>();
-    final prefs = Modular.get<SharedPreferences>();
-
-    final tick1 = prefs.getString('tick1_path')?.trim();
-    final tick2 = prefs.getString('tick2_path')?.trim();
-
-    final hasValidPaths = tick1 != null && tick1.isNotEmpty && tick2 != null && tick2.isNotEmpty;
-
-    final resolvedTick1 = hasValidPaths ? tick1 : AppAudios.tick1Audio;
-    final resolvedTick2 = hasValidPaths ? tick2 : AppAudios.tick2Audio;
-
-    try {
-      // O init agora chama startPlayer (configura lowLatency) e preloadSounds (define as fontes).
-      await audioService.init(tick1Path: resolvedTick1, tick2Path: resolvedTick2);
-    } catch (e) {
-      debugPrint('Falha ao iniciar AudioPlayerService: $e');
-    }
-  }
-
 
   @override
   Widget build(BuildContext context) {
+    // Ativa o SessionCoordinator — coordena Timer ↔ Metronome sem acoplamento direto.
+    ref.watch(sessionCoordinatorProvider);
 
-    return Observer(
-      builder: (_) {
-        return MaterialApp.router(
-          title: 'Metrônomo',
-          debugShowCheckedModeBanner: false,
-          routerConfig: Modular.routerConfig,
-          theme: AppThemes.lightTheme,
-          // darkTheme: AppThemes.darkTheme,
-          themeMode: themeController.themeMode,
+    final router = ref.watch(routerProvider);
+    // AsyncNotifier: usa ThemeMode.system como fallback enquanto carrega.
+    final themeMode = ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
 
-          localizationsDelegates: [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('pt', 'BR'),
-            Locale('en', 'US'),
-            Locale('es', 'ES'),
-          ],
-          locale: const Locale('pt', 'BR'),
-        );
-      }
+    return MaterialApp.router(
+      title: 'Metrônomo',
+      debugShowCheckedModeBanner: false,
+      routerConfig: router,
+      theme: AppThemes.lightTheme,
+      darkTheme: AppThemes.darkTheme,
+      themeMode: themeMode,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('pt', 'BR'),
+        Locale('en', 'US'),
+        Locale('es', 'ES'),
+      ],
+      locale: const Locale('pt', 'BR'),
     );
   }
 }

@@ -1,26 +1,52 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/metronome/metronome_controller.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 
-class CustomTimeSignatureModalContentWidget extends StatelessWidget {
-  final MetronomeController controller;
+class CustomTimeSignatureModalContentWidget extends ConsumerStatefulWidget {
+  const CustomTimeSignatureModalContentWidget({super.key});
 
-  const CustomTimeSignatureModalContentWidget({super.key, required this.controller});
+  @override
+  ConsumerState<CustomTimeSignatureModalContentWidget> createState() =>
+      _CustomTimeSignatureModalContentWidgetState();
+}
 
+class _CustomTimeSignatureModalContentWidgetState
+    extends ConsumerState<CustomTimeSignatureModalContentWidget> {
   static const List<int> _denominatorOptions = [1, 2, 4, 8];
+
+  late FixedExtentScrollController _numeratorController;
+  late FixedExtentScrollController _denominatorController;
+
+  @override
+  void initState() {
+    super.initState();
+    final metronome = ref.read(metronomeNotifierProvider);
+    final numeratorInitial = metronome.numerator.clamp(1, 16);
+    final denominatorInitial = _denominatorOptions.contains(metronome.denominator)
+        ? metronome.denominator
+        : 4;
+    _numeratorController =
+        FixedExtentScrollController(initialItem: numeratorInitial - 1);
+    _denominatorController = FixedExtentScrollController(
+      initialItem: _denominatorOptions.indexOf(denominatorInitial),
+    );
+  }
+
+  @override
+  void dispose() {
+    _numeratorController.dispose();
+    _denominatorController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final numeratorInitial = (controller.numerator.clamp(1, 16)).toInt();
-    final denominatorInitial = _denominatorOptions.contains(controller.denominator) ? controller.denominator : 4;
-    final numeratorController = FixedExtentScrollController(initialItem: numeratorInitial - 1);
-    final denominatorController = FixedExtentScrollController(
-      initialItem: _denominatorOptions.indexOf(denominatorInitial),
-    );
+    final metronome = ref.watch(metronomeNotifierProvider);
+    final notifier = ref.read(metronomeNotifierProvider.notifier);
 
     return Padding(
       padding: EdgeInsets.all(AppSpacing.medium(context)),
@@ -30,92 +56,77 @@ class CustomTimeSignatureModalContentWidget extends StatelessWidget {
           children: [
             Text(
               AppStringsPortuguese.musicalSignature,
-              style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
+              style: AppTextStyles.regularTextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
             SizedBox(height: AppSpacing.medium(context)),
-
-            Observer(
-              builder: (_) {
-                return Text(
-                  '${controller.numerator}/${controller.denominator}',
-                  style: AppTextStyles.appBarTitleTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                );
-              },
+            Text(
+              metronome.timeSignature,
+              style: AppTextStyles.appBarTitleTextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
-
             SizedBox(height: AppSpacing.medium(context)),
-
             SizedBox(
               height: 70,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  // Numerator picker (1..16)
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: 80,
-                        height: 70,
-                        child: CupertinoPicker(
-                          scrollController: numeratorController,
-                          itemExtent: 32,
-                          onSelectedItemChanged: (index) {
-                            final value = index + 1;
-                            controller.setNumerator(value);
-                          },
-                          children: List.generate(16, (index) {
-                            final value = index + 1;
-                            return Center(
-                              child: Text(
-                                value.toString(),
-                                style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: 80,
+                    height: 70,
+                    child: CupertinoPicker(
+                      scrollController: _numeratorController,
+                      itemExtent: 32,
+                      onSelectedItemChanged: (index) =>
+                          notifier.setNumerator(index + 1),
+                      children: List.generate(16, (index) {
+                        return Center(
+                          child: Text(
+                            '${index + 1}',
+                            style: AppTextStyles.regularTextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
-
-                  // Denominator picker (1,2,4,8)
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: 80,
-                        height: 70,
-                        child: CupertinoPicker(
-                          scrollController: denominatorController,
-                          itemExtent: 32,
-                          onSelectedItemChanged: (index) {
-                            final value = _denominatorOptions[index];
-                            controller.setDenominator(value);
-                          },
-                          children:
-                              _denominatorOptions.map((d) {
-                                return Center(
-                                  child: Text(
-                                    d.toString(),
-                                    style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary),
-                                  ),
-                                );
-                              }).toList(),
-                        ),
-                      ),
-                    ],
+                  SizedBox(
+                    width: 80,
+                    height: 70,
+                    child: CupertinoPicker(
+                      scrollController: _denominatorController,
+                      itemExtent: 32,
+                      onSelectedItemChanged: (index) =>
+                          notifier.setDenominator(_denominatorOptions[index]),
+                      children: _denominatorOptions.map((d) {
+                        return Center(
+                          child: Text(
+                            '$d',
+                            style: AppTextStyles.regularTextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ),
                 ],
               ),
             ),
-
             SizedBox(height: AppSpacing.medium(context)),
-
             SizedBox(
               width: double.maxFinite,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child:  Text(AppStringsPortuguese.save, style: AppTextStyles.regularTextStyle(color: Theme.of(context).colorScheme.onPrimary)),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  AppStringsPortuguese.save,
+                  style: AppTextStyles.regularTextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                ),
               ),
             ),
           ],

@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/app_bar/custom_app_bar_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/background/app_background_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
+import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
+
+import '../../../../design_system/dimens/app_spacing.dart';
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+
+  static const _ticks = [
+    (path: AppAudios.tick1Audio, label: 'Tick 1'),
+    (path: AppAudios.tick2Audio, label: 'Tick 2'),
+    (path: AppAudios.tick3Audio, label: 'Tick 3'),
+    (path: AppAudios.tick4Audio, label: 'Tick 4'),
+    (path: AppAudios.tick5Audio, label: 'Tick 5'),
+    (path: AppAudios.tick6Audio, label: 'Tick 6'),
+    (path: AppAudios.tick7Audio, label: 'Tick 7'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode =
+        ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
+    final themeNotifier = ref.read(themeNotifierProvider.notifier);
+
+    final metronome = ref.watch(metronomeNotifierProvider);
+    final metronomeNotifier = ref.read(metronomeNotifierProvider.notifier);
+
+    return AppBackgroundWidget(
+      appBar: CustomAppBarWidget(
+        appBarType: AppBarType.centeredTitleAndBackArrow,
+        title: AppStringsPortuguese.settings,
+        callback: () => Navigator.of(context).pop(),
+      ),
+      child: ListView(
+        padding: EdgeInsets.all(AppSpacing.medium(context)),
+        children: [
+          // ── Aparência ─────────────────────────────────────────────────
+          _SectionHeader(label: AppStringsPortuguese.appearance),
+          SizedBox(height: AppSpacing.small(context)),
+          Card(
+            color: Theme.of(context).cardColor,
+            child: Column(
+              children: [
+                _ThemeTile(
+                  label: 'Sistema',
+                  icon: Icons.settings_brightness,
+                  selected: themeMode == ThemeMode.system,
+                  onTap: () => themeNotifier.setThemeMode(ThemeMode.system),
+                ),
+                const Divider(height: 1),
+                _ThemeTile(
+                  label: 'Claro',
+                  icon: Icons.light_mode_outlined,
+                  selected: themeMode == ThemeMode.light,
+                  onTap: () => themeNotifier.setThemeMode(ThemeMode.light),
+                ),
+                const Divider(height: 1),
+                _ThemeTile(
+                  label: 'Escuro',
+                  icon: Icons.dark_mode_outlined,
+                  selected: themeMode == ThemeMode.dark,
+                  onTap: () => themeNotifier.setThemeMode(ThemeMode.dark),
+                ),
+              ],
+            ),
+          ),
+
+          SizedBox(height: AppSpacing.large(context)),
+
+          // ── Sons ──────────────────────────────────────────────────────
+          _SectionHeader(label: AppStringsPortuguese.sounds),
+          SizedBox(height: AppSpacing.small(context)),
+          Card(
+            color: Theme.of(context).cardColor,
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.medium(context)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStringsPortuguese.accentBeat,
+                    style: AppTextStyles.regularTextStyle(
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.small(context)),
+                  _TickDropdown(
+                    selected: metronome.selectedTick1,
+                    ticks: _ticks,
+                    onChanged: (path) => metronomeNotifier.setSounds(
+                      tick1Path: path,
+                      tick2Path: metronome.selectedTick2,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.medium(context)),
+                  Text(
+                    AppStringsPortuguese.normalBeat,
+                    style: AppTextStyles.regularTextStyle(
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.small(context)),
+                  _TickDropdown(
+                    selected: metronome.selectedTick2,
+                    ticks: _ticks,
+                    onChanged: (path) => metronomeNotifier.setSounds(
+                      tick1Path: metronome.selectedTick1,
+                      tick2Path: path,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Helper widgets ───────────────────────────────────────────────────────────
+
+class _SectionHeader extends StatelessWidget {
+  final String label;
+  const _SectionHeader({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      style: AppTextStyles.regularTextStyle(
+        color: Theme.of(context).colorScheme.onTertiary,
+      ).copyWith(fontSize: 12, letterSpacing: 1.2),
+    );
+  }
+}
+
+class _ThemeTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ThemeTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onPrimary;
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(
+        label,
+        style: AppTextStyles.regularTextStyle(color: color),
+      ),
+      trailing: selected
+          ? Icon(Icons.check_circle, color: color)
+          : Icon(Icons.radio_button_unchecked, color: color.withValues(alpha: 0.4)),
+      onTap: onTap,
+    );
+  }
+}
+
+class _TickDropdown extends StatelessWidget {
+  final String selected;
+  final List<({String path, String label})> ticks;
+  final ValueChanged<String> onChanged;
+
+  const _TickDropdown({
+    required this.selected,
+    required this.ticks,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onPrimary;
+    return DropdownButtonFormField<String>(
+      initialValue: selected,
+      dropdownColor: Theme.of(context).cardColor,
+      style: AppTextStyles.regularTextStyle(color: color),
+      iconEnabledColor: color,
+      decoration: InputDecoration(
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: color.withValues(alpha: 0.3)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: color),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      items: ticks
+          .map(
+            (t) => DropdownMenuItem(
+              value: t.path,
+              child: Text(t.label),
+            ),
+          )
+          .toList(),
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    );
+  }
+}

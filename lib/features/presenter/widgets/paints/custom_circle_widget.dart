@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_modular/flutter_modular.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/metronome/metronome_controller.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 
 import '../../../../design_system/colors/app_colors.dart';
@@ -140,9 +138,8 @@ class CustomCircleWidget extends StatelessWidget {
                               backgroundColor: Colors.transparent,
                               builder: (context) {
                                 return CustomBottomSheetWidget(
-                                    content: CustomTimeSignatureModalContentWidget(
-                                      controller: Modular.get<MetronomeController>(),
-                                    ));
+                                  content: const CustomTimeSignatureModalContentWidget(),
+                                );
                               },
                             ),
                             child: Text(
