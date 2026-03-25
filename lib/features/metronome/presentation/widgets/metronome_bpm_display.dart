@@ -52,7 +52,7 @@ class _MetronomeBpmDisplayState extends ConsumerState<MetronomeBpmDisplay> {
     final sw = widget.screenWidth;
     final sh = widget.screenHeight;
     final paddingHorizontal = sw * 0.08;
-    final paddingVertical = sh * 0.08;
+    final paddingVertical = sh * 0.02;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -95,16 +95,18 @@ class _MetronomeBpmDisplayState extends ConsumerState<MetronomeBpmDisplay> {
                 ),
               ],
             ),
-            TextField(
-              controller: _bpmTextController,
-              focusNode: _bpmFocusNode,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(fontSize: 0, height: 0),
-              decoration: const InputDecoration.collapsed(hintText: null),
-              onChanged: (value) {
-                final parsed = double.tryParse(value);
-                if (parsed != null) notifier.setBpm(parsed);
-              },
+            Opacity(
+              opacity: 0,
+              child: TextField(
+                controller: _bpmTextController,
+                focusNode: _bpmFocusNode,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration.collapsed(hintText: null),
+                onChanged: (value) {
+                  final parsed = double.tryParse(value);
+                  if (parsed != null) notifier.setBpm(parsed);
+                },
+              ),
             ),
           ],
         ),

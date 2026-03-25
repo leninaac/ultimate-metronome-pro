@@ -111,9 +111,10 @@ class AppDelegate: FlutterAppDelegate {
             result(nil)
 
         case "start":
-            let intervalMs = args?["intervalMs"] as? Int ?? 500
-            let numerator  = args?["numerator"]  as? Int ?? 4
-            metronomeEngine.start(intervalMs: intervalMs, numerator: numerator)
+            let intervalMs  = args?["intervalMs"]  as? Int ?? 500
+            let numerator   = args?["numerator"]   as? Int ?? 4
+            let mutePattern = (args?["mutePattern"] as? [Bool]) ?? [true]
+            metronomeEngine.start(intervalMs: intervalMs, numerator: numerator, mutePattern: mutePattern)
             result(nil)
 
         case "stop":

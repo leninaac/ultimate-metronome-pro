@@ -27,7 +27,7 @@ class MetronomeBottomRow extends ConsumerWidget {
     final timerNotifier = ref.read(timerNotifierProvider.notifier);
 
     final paddingHorizontal = screenWidth * 0.08;
-    final paddingVertical = screenHeight * 0.08;
+    final paddingVertical = screenHeight * 0.02;
 
     final isCountdownRunning = timer.isCountdown && timer.isRunning;
     final isStopwatchRunning = timer.isStopwatch && timer.isRunning;

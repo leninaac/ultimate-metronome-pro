@@ -20,11 +20,15 @@ class MetronomeEngine {
     )
     private var timer: DispatchSourceTimer?
 
-    private var intervalNs: UInt64 = 500_000_000
-    private var numerator:  Int    = 4
-    private var currentBeat: Int   = 1
-    private var isRunning:  Bool   = false
-    private var isPaused:   Bool   = false
+    private var intervalNs:  UInt64 = 500_000_000
+    private var numerator:   Int    = 4
+    private var currentBeat: Int    = 1
+    private var isRunning:   Bool   = false
+    private var isPaused:    Bool   = false
+
+    // Padrão de mute por posição dentro de um beat (true = soa, false = silêncio).
+    // Verificado em scheduling time no timingQueue — zero latência extra.
+    private var mutePattern: [Bool] = [true]
 
     // Converte nanosegundos para unidades de mach_absolute_time (host time).
     private var timebaseInfo = mach_timebase_info_data_t()
@@ -46,7 +50,10 @@ class MetronomeEngine {
 
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default)
+            // .mixWithOthers: permite continuar tocando junto com música de outros apps.
+            // .playback sem AVAudioSessionCategoryOptionMixWithOthers já garante background audio,
+            // desde que UIBackgroundModes/audio esteja no Info.plist.
+            try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
             // Buffer de I/O reduzido: ~5 ms de latência de saída (padrão é 23 ms).
             try session.setPreferredIOBufferDuration(0.005)
             try session.setActive(true)
@@ -111,10 +118,11 @@ class MetronomeEngine {
 
     // ─── Controles ───────────────────────────────────────────────────────────
 
-    func start(intervalMs: Int, numerator: Int) {
+    func start(intervalMs: Int, numerator: Int, mutePattern: [Bool]) {
         stop()
         self.intervalNs  = UInt64(intervalMs) * 1_000_000
         self.numerator   = numerator
+        self.mutePattern = mutePattern.isEmpty ? [true] : mutePattern
         self.currentBeat = 1
         self.isRunning   = true
         self.isPaused    = false
@@ -189,20 +197,29 @@ class MetronomeEngine {
 
         let beat    = currentBeat
         let isFirst = currentBeat == 1
-        let buffer  = isFirst ? tick1Buffer : tick2Buffer
-        let player  = isFirst ? tick1Player : tick2Player
 
-        if let buffer = buffer {
-            // Agendamento sample-accurate: programa o buffer para tocar exatamente
-            // no instante atual convertido para o clock de hardware da AVAudioEngine.
-            // Look-ahead de 5 ms garante que o pipeline de renderização não sofra
-            // underrun mesmo com o I/O buffer de 5 ms configurado acima.
-            let lookAheadNs: UInt64 = 5_000_000
-            let playHostTime = mach_absolute_time() + nsToHostTime(lookAheadNs)
-            let audioTime = AVAudioTime(hostTime: playHostTime)
+        // Verifica mute em scheduling time no timingQueue (zero latência extra).
+        // posInPattern é 0-indexed dentro do beat; mutePattern repete a cada beat.
+        let patternSize = mutePattern.count
+        let posInPattern = (beat - 1) % patternSize
+        let shouldPlay = mutePattern[posInPattern]
 
-            player.scheduleBuffer(buffer, at: audioTime, options: .interrupts)
-            if !player.isPlaying { player.play() }
+        if shouldPlay {
+            let buffer = isFirst ? tick1Buffer : tick2Buffer
+            let player = isFirst ? tick1Player : tick2Player
+
+            if let buffer = buffer {
+                // Agendamento sample-accurate: programa o buffer para tocar exatamente
+                // no instante atual convertido para o clock de hardware da AVAudioEngine.
+                // Look-ahead de 5 ms garante que o pipeline de renderização não sofra
+                // underrun mesmo com o I/O buffer de 5 ms configurado acima.
+                let lookAheadNs: UInt64 = 5_000_000
+                let playHostTime = mach_absolute_time() + nsToHostTime(lookAheadNs)
+                let audioTime = AVAudioTime(hostTime: playHostTime)
+
+                player.scheduleBuffer(buffer, at: audioTime, options: .interrupts)
+                if !player.isPlaying { player.play() }
+            }
         }
 
         // Evento de batida: enviado de forma assíncrona para não bloquear o timing.

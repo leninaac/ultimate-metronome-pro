@@ -2,16 +2,22 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
+import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/alert_dialogs/custom_alert_dialog_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/app_bar/custom_app_bar_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/background/app_background_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/buttons/custom_circular_button_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/buttons/custom_rectangle_button_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/list_wheel_scroll_view/custom_image_list_wheel_scroll_view_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/paints/custom_circle_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
 
@@ -109,6 +115,9 @@ class HomePage extends ConsumerWidget {
                 );
               },
             ),
+
+            // ── Time signature + Subdivision row ─────────────────────────
+            _TimeSignatureRow(screenHeight: screenSize.height),
 
             // ── Circle + Play button ──────────────────────────────────────
             Expanded(
@@ -392,6 +401,137 @@ class HomePage extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Time Signature + Subdivision Row ─────────────────────────────────────────
+
+class _TimeSignatureRow extends ConsumerStatefulWidget {
+  const _TimeSignatureRow({required this.screenHeight});
+
+  final double screenHeight;
+
+  @override
+  ConsumerState<_TimeSignatureRow> createState() => _TimeSignatureRowState();
+}
+
+class _TimeSignatureRowState extends ConsumerState<_TimeSignatureRow> {
+  late FixedExtentScrollController _subdivisionController;
+
+  @override
+  void initState() {
+    super.initState();
+    final subdivision = ref.read(metronomeNotifierProvider).subdivision;
+    _subdivisionController = FixedExtentScrollController(
+      initialItem: AppMusicalSignatures.kAppSubdivisionMusicalSignature
+          .indexOf(subdivision)
+          .clamp(0, kSubdivisionNoteIcons.length - 1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _subdivisionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metronome = ref.watch(metronomeNotifierProvider);
+    final notifier = ref.read(metronomeNotifierProvider.notifier);
+    final buttonSize = widget.screenHeight * 0.06;
+    final currentSubdivisionIndex = AppMusicalSignatures
+        .kAppSubdivisionMusicalSignature
+        .indexOf(metronome.subdivision)
+        .clamp(0, kSubdivisionNoteIcons.length - 1);
+
+    return SizedBox(
+      height: widget.screenHeight * 0.08,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // ── Compasso ─────────────────────────────────────────────────────
+          OutlinedButton(
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => const Dialog(
+                child: CustomTimeSignatureModalContentWidget(),
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimens.cardBorderRadius),
+              ),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.onPrimary,
+                width: AppDimens.defaultBorderWidth,
+              ),
+              minimumSize: Size(buttonSize * 1.4, buttonSize),
+              padding: EdgeInsets.zero,
+            ),
+            child: Text(
+              metronome.timeSignature,
+              style: AppTextStyles.appBarTitleTextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
+            ),
+          ),
+
+          SizedBox(width: AppSpacing.large(context)),
+
+          // ── Subdivisão ────────────────────────────────────────────────────
+          OutlinedButton(
+            onPressed: () => showDialog(
+              context: context,
+              builder: (ctx) => CustomAlertDialog(
+                title: 'Subdivisão',
+                contentHeight: 400,
+                content: CustomImageListWheelScrollViewWidget(
+                  controller: _subdivisionController,
+                  onSelectedItemChanged: (index) {
+                    notifier.setSubdivision(
+                      AppMusicalSignatures.kAppSubdivisionMusicalSignature[index],
+                    );
+                  },
+                  items: kSubdivisionNoteIcons.map(musicalNoteIconString).toList(),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: Text(
+                      'Fechar',
+                      style: AppTextStyles.regularTextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimens.cardBorderRadius),
+              ),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.onPrimary,
+                width: AppDimens.defaultBorderWidth,
+              ),
+              minimumSize: Size(buttonSize * 1.4, buttonSize),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: SvgPicture.asset(
+              musicalNoteIconString(kSubdivisionNoteIcons[currentSubdivisionIndex]),
+              width: buttonSize * 0.6,
+              height: buttonSize * 0.6,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.onPrimary,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -30,11 +30,12 @@ class MetronomePage extends ConsumerWidget {
           children: [
             _BeatIndicatorRow(screenWidth: sw, screenHeight: sh),
             _TimeSignatureSection(screenWidth: sw, screenHeight: sh),
-            MetronomeBpmDisplay(screenWidth: sw, screenHeight: sh),
+            Expanded(
+              child: MetronomeBpmDisplay(screenWidth: sw, screenHeight: sh),
+            ),
             _BpmControls(screenWidth: sw, screenHeight: sh),
             _MetronomePlayStop(screenWidth: sw, screenHeight: sh),
             MetronomeBottomRow(screenWidth: sw, screenHeight: sh),
-            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -54,7 +55,7 @@ class _BeatIndicatorRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final metronome = ref.watch(metronomeNotifierProvider);
     final paddingHorizontal = screenWidth * 0.08;
-    final paddingVertical = screenHeight * 0.08;
+    final paddingVertical = screenHeight * 0.02;
 
     double iconSize = (screenWidth * 0.5) / metronome.numerator;
     iconSize = iconSize.clamp(20.0, screenWidth * 0.1);
@@ -120,7 +121,7 @@ class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
     final sw = widget.screenWidth;
     final sh = widget.screenHeight;
     final paddingHorizontal = sw * 0.08;
-    final paddingVertical = sh * 0.08;
+    final paddingVertical = sh * 0.02;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -168,13 +169,9 @@ class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
                       AppMusicalSignatures.kAppSubdivisionMusicalSignature[index],
                     );
                   },
-                  items: [
-                    musicalNoteIconString(MusicalNotesEnum.quarterNote),
-                    musicalNoteIconString(MusicalNotesEnum.eighthNote),
-                    musicalNoteIconString(MusicalNotesEnum.sixteenthNote),
-                    musicalNoteIconString(MusicalNotesEnum.tripletNote),
-                    musicalNoteIconString(MusicalNotesEnum.tripletRestNote),
-                  ],
+                  items: kSubdivisionNoteIcons
+                      .map(musicalNoteIconString)
+                      .toList(),
                 ),
                 actions: [
                   TextButton(
@@ -191,7 +188,10 @@ class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
               padding: EdgeInsets.zero,
             ),
             child: SvgPicture.asset(
-              musicalNoteIconString(MusicalNotesEnum.quarterNote),
+              musicalNoteIconString(
+                kSubdivisionNoteIcons[(metronome.subdivision - 1)
+                    .clamp(0, kSubdivisionNoteIcons.length - 1)],
+              ),
               width: sw * 0.08,
               height: sw * 0.08,
               colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
@@ -219,7 +219,7 @@ class _BpmControls extends ConsumerWidget {
     final paddingHorizontal = sw * 0.08;
 
     return Padding(
-      padding: EdgeInsets.all(paddingHorizontal),
+      padding: EdgeInsets.symmetric(horizontal: paddingHorizontal, vertical: sw * 0.02),
       child: Row(
         children: [
           OutlinedButton(

@@ -33,6 +33,10 @@ class MetronomeEngine(private val context: Context) {
     private var isRunning = false
     private var isPaused = false
 
+    // Padrão de mute por posição dentro de um beat (true = soa, false = silêncio).
+    // Verificado em scheduling time no handler thread — zero latência extra.
+    private var mutePattern: BooleanArray = booleanArrayOf(true)
+
     private var nextBeatTime = 0L
 
     // ─── EventChannel ────────────────────────────────────────────────────────
@@ -157,10 +161,11 @@ class MetronomeEngine(private val context: Context) {
 
     // ─── Controles ───────────────────────────────────────────────────────────
 
-    fun start(intervalMs: Long, numerator: Int) {
+    fun start(intervalMs: Long, numerator: Int, mutePattern: BooleanArray) {
         if (isRunning) stop()
         this.intervalMs = intervalMs
         this.numerator = numerator
+        this.mutePattern = if (mutePattern.isNotEmpty()) mutePattern else booleanArrayOf(true)
         this.currentBeat = 1
         this.isRunning = true
         this.isPaused = false
@@ -214,8 +219,17 @@ class MetronomeEngine(private val context: Context) {
     }
 
     private fun onBeat() {
-        val track = if (currentBeat == 1) tick1Track else tick2Track
-        playTrack(track)
+        // Posição dentro do beat (0-indexed) para lookup no mutePattern.
+        // currentBeat é 1-indexed (1 a numerator), mutePattern repete a cada
+        // subdivisionFactor ticks. O padrão tem tamanho = subdivisionFactor.
+        val patternSize = mutePattern.size
+        val posInPattern = (currentBeat - 1) % patternSize
+        val shouldPlay = mutePattern[posInPattern]
+
+        if (shouldPlay) {
+            val track = if (currentBeat == 1) tick1Track else tick2Track
+            playTrack(track)
+        }
 
         eventSink?.success(
             mapOf(

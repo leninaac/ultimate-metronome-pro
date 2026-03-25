@@ -6,12 +6,14 @@ class CustomAlertDialog extends StatelessWidget {
   final String title;
   final Widget content;
   final List<Widget> actions;
+  final double contentHeight;
 
   const CustomAlertDialog({
     super.key,
     required this.title,
     required this.content,
     required this.actions,
+    this.contentHeight = 200,
   });
 
   @override
@@ -21,7 +23,7 @@ class CustomAlertDialog extends StatelessWidget {
       backgroundColor: AppColors.darkCharcoalColor,
       title: Text(title, style: TextStyle(color: Colors.white)),
       content: SizedBox(
-        height: 200,
+        height: contentHeight,
         width: 400,
         child: Container(
           decoration: BoxDecoration(

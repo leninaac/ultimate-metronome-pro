@@ -11,11 +11,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: RouteNames.home,
     debugLogDiagnostics: true,
 
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Text('Página não encontrada: ${state.uri}'),
-      ),
-    ),
+    errorBuilder:
+        (context, state) => Scaffold(
+          body: Center(child: Text('Página não encontrada: ${state.uri}')),
+        ),
 
     routes: [
       // Tela principal do metrônomo

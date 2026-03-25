@@ -19,11 +19,15 @@ class MetronomeEngine {
     )
     private var timer: DispatchSourceTimer?
 
-    private var intervalNs: UInt64 = 500_000_000
-    private var numerator:  Int    = 4
-    private var currentBeat: Int   = 1
-    private var isRunning:  Bool   = false
-    private var isPaused:   Bool   = false
+    private var intervalNs:  UInt64 = 500_000_000
+    private var numerator:   Int    = 4
+    private var currentBeat: Int    = 1
+    private var isRunning:   Bool   = false
+    private var isPaused:    Bool   = false
+
+    // Padrão de mute por posição dentro de um beat (true = soa, false = silêncio).
+    // Verificado em scheduling time no timingQueue — zero latência extra.
+    private var mutePattern: [Bool] = [true]
 
     // ─── EventChannel ────────────────────────────────────────────────────────
 
@@ -92,10 +96,11 @@ class MetronomeEngine {
 
     // ─── Controles ───────────────────────────────────────────────────────────
 
-    func start(intervalMs: Int, numerator: Int) {
+    func start(intervalMs: Int, numerator: Int, mutePattern: [Bool]) {
         stop()
         self.intervalNs  = UInt64(intervalMs) * 1_000_000
         self.numerator   = numerator
+        self.mutePattern = mutePattern.isEmpty ? [true] : mutePattern
         self.currentBeat = 1
         self.isRunning   = true
         self.isPaused    = false
@@ -163,13 +168,21 @@ class MetronomeEngine {
 
         let beat    = currentBeat
         let isFirst = currentBeat == 1
-        let buffer  = isFirst ? tick1Buffer : tick2Buffer
-        let player  = isFirst ? tick1Player : tick2Player
 
-        if let buffer = buffer {
-            player.stop()
-            player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-            player.play()
+        // Verifica mute em scheduling time no timingQueue (zero latência extra).
+        let patternSize  = mutePattern.count
+        let posInPattern = (beat - 1) % patternSize
+        let shouldPlay   = mutePattern[posInPattern]
+
+        if shouldPlay {
+            let buffer = isFirst ? tick1Buffer : tick2Buffer
+            let player = isFirst ? tick1Player : tick2Player
+
+            if let buffer = buffer {
+                player.stop()
+                player.scheduleBuffer(buffer, at: nil, options: .interrupts)
+                player.play()
+            }
         }
 
         DispatchQueue.main.async { [weak self] in

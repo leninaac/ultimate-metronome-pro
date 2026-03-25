@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -63,6 +64,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         metronomeEngine.dispose()
+        stopMetronomeService()   // garante que a notificação de foreground seja removida
         super.onDestroy()
     }
 
@@ -129,10 +131,17 @@ class MainActivity : FlutterActivity() {
                     "start" -> {
                         val intervalMs = (call.argument<Int>("intervalMs") ?: 500).toLong()
                         val numerator  = call.argument<Int>("numerator") ?: 4
-                        metronomeEngine.start(intervalMs, numerator)
+                        val muteList   = call.argument<List<Boolean>>("mutePattern") ?: listOf(true)
+                        val muteArray  = muteList.toBooleanArray()
+                        metronomeEngine.start(intervalMs, numerator, muteArray)
+                        startMetronomeService()  // vai para foreground: OS não mata o processo
                         result.success(null)
                     }
-                    "stop"   -> { metronomeEngine.stop();   result.success(null) }
+                    "stop"   -> {
+                        metronomeEngine.stop()
+                        stopMetronomeService()   // remove notificação + para o serviço
+                        result.success(null)
+                    }
                     "pause"  -> { metronomeEngine.pause();  result.success(null) }
                     "resume" -> { metronomeEngine.resume(); result.success(null) }
                     "updateBpm" -> {
@@ -149,6 +158,32 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // ─── Background audio: ForegroundService ────────────────────────────────
+
+    /**
+     * Inicia o MetronomeService como foreground.
+     * Enquanto o serviço estiver no foreground o OS não mata o processo,
+     * mantendo o MetronomeEngine (e seu HandlerThread) vivo em background.
+     */
+    private fun startMetronomeService() {
+        val intent = Intent(this, MetronomeService::class.java).apply {
+            action = MetronomeService.ACTION_START
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    }
+
+    /** Para o MetronomeService, removendo a notificação persistente. */
+    private fun stopMetronomeService() {
+        val intent = Intent(this, MetronomeService::class.java).apply {
+            action = MetronomeService.ACTION_STOP
+        }
+        startService(intent)
     }
 
     // ─── Notificações ────────────────────────────────────────────────────────

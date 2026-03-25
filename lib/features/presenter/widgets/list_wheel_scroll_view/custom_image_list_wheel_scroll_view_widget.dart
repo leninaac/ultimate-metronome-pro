@@ -17,15 +17,21 @@ class CustomImageListWheelScrollViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListWheelScrollView.useDelegate(
       controller: controller,
-      itemExtent: 30,
-      physics: FixedExtentScrollPhysics(),
-      diameterRatio: 1.0,
+      itemExtent: 72,
+      physics: const FixedExtentScrollPhysics(),
+      diameterRatio: 2.5,
       onSelectedItemChanged: (index) => onSelectedItemChanged(index),
       childDelegate: ListWheelChildBuilderDelegate(
         builder: (context, index) {
           if (index < items.length) {
-            return SvgPicture.asset(items[index], colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn));
-            // return Center(child: Text('${items[index]}', style: TextStyle(fontSize: 20)));
+            return Center(
+              child: SvgPicture.asset(
+                items[index],
+                width: 56,
+                height: 56,
+                colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+              ),
+            );
           }
           return null;
         },
