@@ -2,7 +2,9 @@ package br.com.lenincanuto.ultimate_metronome_pro
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 import android.os.Handler
@@ -32,6 +34,38 @@ class MetronomeEngine(private val context: Context) {
     private var currentBeat = 1
     private var isRunning = false
     private var isPaused = false
+
+    // ─── Audio focus ─────────────────────────────────────────────────────────
+
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private var audioFocusRequest: AudioFocusRequest? = null
+    // true quando pause() foi chamado em resposta a perda de foco (não pelo usuário).
+    private var focusPausedByLoss = false
+
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // Perda permanente (outro app tomou o áudio) — para o metrônomo.
+                focusPausedByLoss = false
+                stop()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                // Perda transiente (ligação, notificação) — pausa mantendo estado.
+                if (isRunning) {
+                    pause()
+                    focusPausedByLoss = true
+                }
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                // Foco devolvido — retoma somente se pausamos por perda de foco.
+                if (focusPausedByLoss && isPaused) {
+                    focusPausedByLoss = false
+                    resume()
+                }
+            }
+        }
+    }
 
     // Padrão de mute por posição dentro de um beat (true = soa, false = silêncio).
     // Verificado em scheduling time no handler thread — zero latência extra.
@@ -144,6 +178,41 @@ class MetronomeEngine(private val context: Context) {
         track.play()
     }
 
+    // ─── Audio focus helpers ──────────────────────────────────────────────────
+
+    private fun requestAudioFocus() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attrs)
+                .setAcceptsDelayedFocusGain(false)
+                .setOnAudioFocusChangeListener(focusListener, handler)
+                .build()
+            audioFocusRequest = req
+            audioManager.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(
+                focusListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN,
+            )
+        }
+    }
+
+    private fun abandonAudioFocus() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+            audioFocusRequest = null
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.abandonAudioFocus(focusListener)
+        }
+    }
+
     // ─── Inicialização ───────────────────────────────────────────────────────
 
     fun initialize(tick1Bytes: ByteArray, tick2Bytes: ByteArray) {
@@ -169,6 +238,8 @@ class MetronomeEngine(private val context: Context) {
         this.currentBeat = 1
         this.isRunning = true
         this.isPaused = false
+        this.focusPausedByLoss = false
+        requestAudioFocus()
         nextBeatTime = SystemClock.elapsedRealtime()
         scheduleBeat()
     }
@@ -176,8 +247,10 @@ class MetronomeEngine(private val context: Context) {
     fun stop() {
         isRunning = false
         isPaused = false
+        focusPausedByLoss = false
         handler.removeCallbacksAndMessages(null)
         currentBeat = 1
+        abandonAudioFocus()
     }
 
     fun pause() {
@@ -251,6 +324,7 @@ class MetronomeEngine(private val context: Context) {
 
     fun dispose() {
         stop()
+        abandonAudioFocus()
         releaseTracks()
         handlerThread.quitSafely()
     }

@@ -37,11 +37,16 @@ class MetronomeEngine {
 
     var eventSink: FlutterEventSink?
 
+    // ─── Audio interruption ───────────────────────────────────────────────────
+
+    private var interruptionObserver: NSObjectProtocol?
+
     // ─── Init ────────────────────────────────────────────────────────────────
 
     init() {
         mach_timebase_info(&timebaseInfo)
         setupAudioEngine()
+        registerInterruptionObserver()
     }
 
     private func setupAudioEngine() {
@@ -234,10 +239,45 @@ class MetronomeEngine {
         currentBeat = currentBeat >= numerator ? 1 : currentBeat + 1
     }
 
+    // ─── Audio interruption ───────────────────────────────────────────────────
+
+    private func registerInterruptionObserver() {
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: nil
+        ) { [weak self] notification in
+            self?.handleAudioInterruption(notification)
+        }
+    }
+
+    private func handleAudioInterruption(_ notification: Notification) {
+        guard let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+
+        switch type {
+        case .began:
+            pause()
+        case .ended:
+            let optionsValue = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
+            if options.contains(.shouldResume) {
+                try? AVAudioSession.sharedInstance().setActive(true)
+                resume()
+            }
+        @unknown default:
+            break
+        }
+    }
+
     // ─── Cleanup ─────────────────────────────────────────────────────────────
 
     func dispose() {
         stop()
+        if let observer = interruptionObserver {
+            NotificationCenter.default.removeObserver(observer)
+            interruptionObserver = nil
+        }
         tick1Player.stop()
         tick2Player.stop()
         audioEngine.stop()
