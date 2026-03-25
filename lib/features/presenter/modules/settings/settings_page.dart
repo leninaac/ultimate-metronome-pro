@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
@@ -10,9 +11,14 @@ import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
 
 import '../../../../design_system/dimens/app_spacing.dart';
 
-class SettingsPage extends ConsumerWidget {
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
   static const _ticks = [
     (path: AppAudios.tick1Audio, label: 'Tick 1'),
     (path: AppAudios.tick2Audio, label: 'Tick 2'),
@@ -23,8 +29,18 @@ class SettingsPage extends ConsumerWidget {
     (path: AppAudios.tick7Audio, label: 'Tick 7'),
   ];
 
+  PackageInfo? _packageInfo;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) setState(() => _packageInfo = info);
+    }).catchError((_) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final themeMode =
         ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
     final themeNotifier = ref.read(themeNotifierProvider.notifier);
@@ -38,85 +54,105 @@ class SettingsPage extends ConsumerWidget {
         title: AppStringsPortuguese.settings,
         callback: () => Navigator.of(context).pop(),
       ),
-      child: ListView(
-        padding: EdgeInsets.all(AppSpacing.medium(context)),
+      child: Column(
         children: [
-          // ── Aparência ─────────────────────────────────────────────────
-          _SectionHeader(label: AppStringsPortuguese.appearance),
-          SizedBox(height: AppSpacing.small(context)),
-          Card(
-            color: Theme.of(context).cardColor,
-            child: Column(
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.all(AppSpacing.medium(context)),
               children: [
-                _ThemeTile(
-                  label: 'Sistema',
-                  icon: Icons.settings_brightness,
-                  selected: themeMode == ThemeMode.system,
-                  onTap: () => themeNotifier.setThemeMode(ThemeMode.system),
+                // ── Aparência ───────────────────────────────────────────
+                _SectionHeader(label: AppStringsPortuguese.appearance),
+                SizedBox(height: AppSpacing.small(context)),
+                Card(
+                  color: Theme.of(context).cardColor,
+                  child: Column(
+                    children: [
+                      _ThemeTile(
+                        label: 'Sistema',
+                        icon: Icons.settings_brightness,
+                        selected: themeMode == ThemeMode.system,
+                        onTap: () => themeNotifier.setThemeMode(ThemeMode.system),
+                      ),
+                      const Divider(height: 1),
+                      _ThemeTile(
+                        label: 'Claro',
+                        icon: Icons.light_mode_outlined,
+                        selected: themeMode == ThemeMode.light,
+                        onTap: () => themeNotifier.setThemeMode(ThemeMode.light),
+                      ),
+                      const Divider(height: 1),
+                      _ThemeTile(
+                        label: 'Escuro',
+                        icon: Icons.dark_mode_outlined,
+                        selected: themeMode == ThemeMode.dark,
+                        onTap: () => themeNotifier.setThemeMode(ThemeMode.dark),
+                      ),
+                    ],
+                  ),
                 ),
-                const Divider(height: 1),
-                _ThemeTile(
-                  label: 'Claro',
-                  icon: Icons.light_mode_outlined,
-                  selected: themeMode == ThemeMode.light,
-                  onTap: () => themeNotifier.setThemeMode(ThemeMode.light),
-                ),
-                const Divider(height: 1),
-                _ThemeTile(
-                  label: 'Escuro',
-                  icon: Icons.dark_mode_outlined,
-                  selected: themeMode == ThemeMode.dark,
-                  onTap: () => themeNotifier.setThemeMode(ThemeMode.dark),
+
+                SizedBox(height: AppSpacing.large(context)),
+
+                // ── Sons ────────────────────────────────────────────────
+                _SectionHeader(label: AppStringsPortuguese.sounds),
+                SizedBox(height: AppSpacing.small(context)),
+                Card(
+                  color: Theme.of(context).cardColor,
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.medium(context)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStringsPortuguese.accentBeat,
+                          style: AppTextStyles.regularTextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.small(context)),
+                        _TickDropdown(
+                          selected: metronome.selectedTick1,
+                          ticks: _ticks,
+                          onChanged: (path) => metronomeNotifier.setSounds(
+                            tick1Path: path,
+                            tick2Path: metronome.selectedTick2,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.medium(context)),
+                        Text(
+                          AppStringsPortuguese.normalBeat,
+                          style: AppTextStyles.regularTextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.small(context)),
+                        _TickDropdown(
+                          selected: metronome.selectedTick2,
+                          ticks: _ticks,
+                          onChanged: (path) => metronomeNotifier.setSounds(
+                            tick1Path: metronome.selectedTick1,
+                            tick2Path: path,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
 
-          SizedBox(height: AppSpacing.large(context)),
-
-          // ── Sons ──────────────────────────────────────────────────────
-          _SectionHeader(label: AppStringsPortuguese.sounds),
-          SizedBox(height: AppSpacing.small(context)),
-          Card(
-            color: Theme.of(context).cardColor,
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.medium(context)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppStringsPortuguese.accentBeat,
-                    style: AppTextStyles.regularTextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.small(context)),
-                  _TickDropdown(
-                    selected: metronome.selectedTick1,
-                    ticks: _ticks,
-                    onChanged: (path) => metronomeNotifier.setSounds(
-                      tick1Path: path,
-                      tick2Path: metronome.selectedTick2,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.medium(context)),
-                  Text(
-                    AppStringsPortuguese.normalBeat,
-                    style: AppTextStyles.regularTextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.small(context)),
-                  _TickDropdown(
-                    selected: metronome.selectedTick2,
-                    ticks: _ticks,
-                    onChanged: (path) => metronomeNotifier.setSounds(
-                      tick1Path: metronome.selectedTick1,
-                      tick2Path: path,
-                    ),
-                  ),
-                ],
-              ),
+          // ── Versão ──────────────────────────────────────────────────
+          Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.large(context)),
+            child: Text(
+              _packageInfo != null
+                  ? 'v${_packageInfo!.version} (${_packageInfo!.buildNumber})'
+                  : '',
+              style: AppTextStyles.regularTextStyle(
+                color: Theme.of(context).colorScheme.onTertiary,
+              ).copyWith(fontSize: 12),
+              textAlign: TextAlign.center,
             ),
           ),
         ],
