@@ -29,4 +29,11 @@ class AppStringsPortuguese {
   static const String musicalSignature = 'Assinatura Musical';
   static const String save = 'Salvar';
   static const String bpmLabel = 'BPM';
+
+  // Settings
+  static const String settings = 'Configurações';
+  static const String appearance = 'Aparência';
+  static const String sounds = 'Sons';
+  static const String accentBeat = 'Batida de acento (tempo 1)';
+  static const String normalBeat = 'Batidas normais';
 }
