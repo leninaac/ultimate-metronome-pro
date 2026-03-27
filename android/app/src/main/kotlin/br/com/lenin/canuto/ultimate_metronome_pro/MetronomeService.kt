@@ -1,4 +1,4 @@
-package br.com.lenincanuto.ultimate_metronome_pro
+package br.com.lenin.canuto.ultimate_metronome_pro
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import br.com.lenin.canuto.ultimate_metronome_pro.R
 
 /**
  * ForegroundService que mantém o processo vivo enquanto o metrônomo está tocando.

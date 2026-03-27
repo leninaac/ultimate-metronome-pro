@@ -1,4 +1,4 @@
-package br.com.lenincanuto.ultimate_metronome_pro
+package br.com.lenin.canuto.ultimate_metronome_pro
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -9,6 +9,7 @@ import android.media.AudioTrack
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import io.flutter.plugin.common.EventChannel
@@ -27,7 +28,8 @@ class MetronomeEngine(private val context: Context) {
         Process.THREAD_PRIORITY_URGENT_AUDIO
     ).also { it.start() }
 
-    private val handler = Handler(handlerThread.looper)
+    private val handler     = Handler(handlerThread.looper)
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private var intervalMs = 500L
     private var numerator = 4
@@ -174,7 +176,7 @@ class MetronomeEngine(private val context: Context) {
         if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
             track.stop()
         }
-        track.rewind()
+        track.setPlaybackHeadPosition(0)
         track.play()
     }
 
@@ -304,17 +306,21 @@ class MetronomeEngine(private val context: Context) {
             playTrack(track)
         }
 
-        eventSink?.success(
-            mapOf(
-                "type" to "beat",
-                "position" to currentBeat,
-                "isFirstBeat" to (currentBeat == 1),
-            )
-        )
+        // Captura valores antes de mudar currentBeat.
+        val beat        = currentBeat
+        val isFirst     = beat == 1
+        val isMeasureEnd = beat >= numerator
+
+        // EventSink deve ser chamado na main thread — Flutter lança exceção caso contrário.
+        mainHandler.post {
+            eventSink?.success(mapOf("type" to "beat", "position" to beat, "isFirstBeat" to isFirst))
+            if (isMeasureEnd) {
+                eventSink?.success(mapOf("type" to "measure"))
+            }
+        }
 
         if (currentBeat >= numerator) {
             currentBeat = 1
-            eventSink?.success(mapOf("type" to "measure"))
         } else {
             currentBeat++
         }

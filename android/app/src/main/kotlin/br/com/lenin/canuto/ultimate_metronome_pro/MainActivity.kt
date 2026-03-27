@@ -1,4 +1,4 @@
-package br.com.lenincanuto.ultimate_metronome_pro
+package br.com.lenin.canuto.ultimate_metronome_pro
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -13,6 +13,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import br.com.lenin.canuto.ultimate_metronome_pro.R
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
