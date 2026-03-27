@@ -12,7 +12,7 @@ class MetronomeState with _$MetronomeState {
     @Default(false) bool isPaused,
     @Default(4) int numerator,
     @Default(4) int denominator,
-    @Default(4) int subdivision,
+    @Default(1) int subdivision,
 
     /// Posição da batida atual (-1 = parado).
     @Default(-1) int currentBeat,
@@ -82,22 +82,38 @@ class MetronomeState with _$MetronomeState {
   ///  15  ♬+colcheia+♬           → [T,T,F,T]
   List<bool> get mutePattern {
     switch (subdivision) {
-      case 1:  return [true];
-      case 2:  return [true, true];
-      case 3:  return [true, false];
-      case 4:  return [true, true, true];
-      case 5:  return [false, true, true];
-      case 6:  return [true, false, true];
-      case 7:  return [true, true, false];
-      case 8:  return [false, true, false];
-      case 9:  return [true, true, true, true];
-      case 10: return [true, false, true, false];
-      case 11: return [true, true, true, false];
-      case 12: return [true, false, true, true];
-      case 13: return [true, false, false, true];
-      case 14: return [true, true, false, false];
-      case 15: return [true, true, false, true];
-      default: return [true];
+      case 1:
+        return [true];
+      case 2:
+        return [true, true];
+      case 3:
+        return [true, false];
+      case 4:
+        return [true, true, true];
+      case 5:
+        return [false, true, true];
+      case 6:
+        return [true, false, true];
+      case 7:
+        return [true, true, false];
+      case 8:
+        return [false, true, false];
+      case 9:
+        return [true, true, true, true];
+      case 10:
+        return [true, false, true, false];
+      case 11:
+        return [true, true, true, false];
+      case 12:
+        return [true, false, true, true];
+      case 13:
+        return [true, false, false, true];
+      case 14:
+        return [true, true, false, false];
+      case 15:
+        return [true, true, false, true];
+      default:
+        return [true];
     }
   }
 

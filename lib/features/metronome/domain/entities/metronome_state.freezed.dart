@@ -305,7 +305,7 @@ class _$MetronomeStateImpl extends _MetronomeState {
     this.isPaused = false,
     this.numerator = 4,
     this.denominator = 4,
-    this.subdivision = 4,
+    this.subdivision = 1,
     this.currentBeat = -1,
     this.enableBpmChange = false,
     this.measuresToChange = 4,
