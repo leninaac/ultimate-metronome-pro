@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/typography/app_font_names.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_bottom_row.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_bpm_display.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/alert_dialogs/custom_alert_dialog_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/list_wheel_scroll_view/custom_image_list_wheel_scroll_view_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 
 import '../../../../core/enums/musical_notes_enum.dart';
@@ -46,7 +44,10 @@ class MetronomePage extends ConsumerWidget {
 // ── Beat Indicator Row ────────────────────────────────────────────────────────
 
 class _BeatIndicatorRow extends ConsumerWidget {
-  const _BeatIndicatorRow({required this.screenWidth, required this.screenHeight});
+  const _BeatIndicatorRow({
+    required this.screenWidth,
+    required this.screenHeight,
+  });
 
   final double screenWidth;
   final double screenHeight;
@@ -85,39 +86,23 @@ class _BeatIndicatorRow extends ConsumerWidget {
 // ── Time Signature + Subdivision Section ─────────────────────────────────────
 
 class _TimeSignatureSection extends ConsumerStatefulWidget {
-  const _TimeSignatureSection({required this.screenWidth, required this.screenHeight});
+  const _TimeSignatureSection({
+    required this.screenWidth,
+    required this.screenHeight,
+  });
 
   final double screenWidth;
   final double screenHeight;
 
   @override
-  ConsumerState<_TimeSignatureSection> createState() => _TimeSignatureSectionState();
+  ConsumerState<_TimeSignatureSection> createState() =>
+      _TimeSignatureSectionState();
 }
 
 class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
-  late FixedExtentScrollController _subdivisionController;
-
-  @override
-  void initState() {
-    super.initState();
-    final subdivision = ref.read(metronomeNotifierProvider).subdivision;
-    _subdivisionController = FixedExtentScrollController(
-      initialItem: AppMusicalSignatures.kAppSubdivisionMusicalSignature
-          .indexOf(subdivision)
-          .clamp(0, AppMusicalSignatures.kAppSubdivisionMusicalSignature.length - 1),
-    );
-  }
-
-  @override
-  void dispose() {
-    _subdivisionController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final metronome = ref.watch(metronomeNotifierProvider);
-    final notifier = ref.read(metronomeNotifierProvider.notifier);
     final sw = widget.screenWidth;
     final sh = widget.screenHeight;
     final paddingHorizontal = sw * 0.08;
@@ -134,14 +119,18 @@ class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
         children: [
           // Compasso
           OutlinedButton(
-            onPressed: () => showDialog(
-              context: context,
-              builder: (_) => const Dialog(
-                child: CustomTimeSignatureModalContentWidget(),
-              ),
-            ),
+            onPressed:
+                () => showDialog(
+                  context: context,
+                  builder:
+                      (_) => const Dialog(
+                        child: CustomTimeSignatureModalContentWidget(),
+                      ),
+                ),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
               side: BorderSide(color: Colors.white, width: sw * 0.005),
               minimumSize: Size(sw * 0.15, sw * 0.15),
               padding: EdgeInsets.zero,
@@ -156,45 +145,37 @@ class _TimeSignatureSectionState extends ConsumerState<_TimeSignatureSection> {
               ),
             ),
           ),
-          // Subdivisão (aguardando SVGs)
+          // Subdivisão
           OutlinedButton(
-            onPressed: () => showDialog(
-              context: context,
-              builder: (ctx) => CustomAlertDialog(
-                title: 'Subdivisão',
-                content: CustomImageListWheelScrollViewWidget(
-                  controller: _subdivisionController,
-                  onSelectedItemChanged: (index) {
-                    notifier.setSubdivision(
-                      AppMusicalSignatures.kAppSubdivisionMusicalSignature[index],
-                    );
-                  },
-                  items: kSubdivisionNoteIcons
-                      .map(musicalNoteIconString)
-                      .toList(),
+            onPressed:
+                () => showDialog(
+                  context: context,
+                  builder:
+                      (_) => const Dialog(
+                        child: CustomSubdivisionModalContentWidget(),
+                      ),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Fechar', style: TextStyle(color: Colors.white)),
-                  ),
-                ],
-              ),
-            ),
             style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
               side: BorderSide(color: Colors.white, width: sw * 0.005),
               minimumSize: Size(sw * 0.15, sw * 0.15),
               padding: EdgeInsets.zero,
             ),
             child: SvgPicture.asset(
               musicalNoteIconString(
-                kSubdivisionNoteIcons[(metronome.subdivision - 1)
-                    .clamp(0, kSubdivisionNoteIcons.length - 1)],
+                kSubdivisionNoteIcons[(metronome.subdivision - 1).clamp(
+                  0,
+                  kSubdivisionNoteIcons.length - 1,
+                )],
               ),
               width: sw * 0.08,
               height: sw * 0.08,
-              colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+              colorFilter: const ColorFilter.mode(
+                Colors.white,
+                BlendMode.srcIn,
+              ),
             ),
           ),
         ],
@@ -219,7 +200,10 @@ class _BpmControls extends ConsumerWidget {
     final paddingHorizontal = sw * 0.08;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: paddingHorizontal, vertical: sw * 0.02),
+      padding: EdgeInsets.symmetric(
+        horizontal: paddingHorizontal,
+        vertical: sw * 0.02,
+      ),
       child: Row(
         children: [
           OutlinedButton(
@@ -239,7 +223,9 @@ class _BpmControls extends ConsumerWidget {
                 thumbColor: Colors.black,
                 activeTickMarkColor: AppColors.darkCharcoalColor,
                 inactiveTickMarkColor: Colors.white,
-                thumbShape: RoundSliderThumbShape(enabledThumbRadius: sw * 0.03),
+                thumbShape: RoundSliderThumbShape(
+                  enabledThumbRadius: sw * 0.03,
+                ),
                 trackShape: const RoundedRectSliderTrackShape(),
                 trackHeight: sw * 0.01,
               ),
@@ -270,7 +256,10 @@ class _BpmControls extends ConsumerWidget {
 // ── Play / Stop ───────────────────────────────────────────────────────────────
 
 class _MetronomePlayStop extends ConsumerWidget {
-  const _MetronomePlayStop({required this.screenWidth, required this.screenHeight});
+  const _MetronomePlayStop({
+    required this.screenWidth,
+    required this.screenHeight,
+  });
 
   final double screenWidth;
   final double screenHeight;

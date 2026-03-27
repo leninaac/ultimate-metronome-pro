@@ -9,14 +9,13 @@ import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/alert_dialogs/custom_alert_dialog_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/app_bar/custom_app_bar_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/background/app_background_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/buttons/custom_circular_button_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/buttons/custom_rectangle_button_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/list_wheel_scroll_view/custom_image_list_wheel_scroll_view_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/paints/custom_circle_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
@@ -418,29 +417,9 @@ class _TimeSignatureRow extends ConsumerStatefulWidget {
 }
 
 class _TimeSignatureRowState extends ConsumerState<_TimeSignatureRow> {
-  late FixedExtentScrollController _subdivisionController;
-
-  @override
-  void initState() {
-    super.initState();
-    final subdivision = ref.read(metronomeNotifierProvider).subdivision;
-    _subdivisionController = FixedExtentScrollController(
-      initialItem: AppMusicalSignatures.kAppSubdivisionMusicalSignature
-          .indexOf(subdivision)
-          .clamp(0, kSubdivisionNoteIcons.length - 1),
-    );
-  }
-
-  @override
-  void dispose() {
-    _subdivisionController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final metronome = ref.watch(metronomeNotifierProvider);
-    final notifier = ref.read(metronomeNotifierProvider.notifier);
     final buttonSize = widget.screenHeight * 0.06;
     final currentSubdivisionIndex = AppMusicalSignatures
         .kAppSubdivisionMusicalSignature
@@ -485,29 +464,8 @@ class _TimeSignatureRowState extends ConsumerState<_TimeSignatureRow> {
           OutlinedButton(
             onPressed: () => showDialog(
               context: context,
-              builder: (ctx) => CustomAlertDialog(
-                title: 'Subdivisão',
-                contentHeight: 400,
-                content: CustomImageListWheelScrollViewWidget(
-                  controller: _subdivisionController,
-                  onSelectedItemChanged: (index) {
-                    notifier.setSubdivision(
-                      AppMusicalSignatures.kAppSubdivisionMusicalSignature[index],
-                    );
-                  },
-                  items: kSubdivisionNoteIcons.map(musicalNoteIconString).toList(),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(
-                      'Fechar',
-                      style: AppTextStyles.regularTextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+              builder: (_) => const Dialog(
+                child: CustomSubdivisionModalContentWidget(),
               ),
             ),
             style: OutlinedButton.styleFrom(

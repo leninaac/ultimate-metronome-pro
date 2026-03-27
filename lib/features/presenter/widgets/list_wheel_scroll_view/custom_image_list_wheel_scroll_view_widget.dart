@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-class CustomImageListWheelScrollViewWidget extends StatelessWidget {
+class CustomImageListWheelScrollViewWidget extends StatefulWidget {
   final FixedExtentScrollController controller;
   final List<String> items;
   final Function(int) onSelectedItemChanged;
@@ -14,29 +14,67 @@ class CustomImageListWheelScrollViewWidget extends StatelessWidget {
   });
 
   @override
+  State<CustomImageListWheelScrollViewWidget> createState() =>
+      _CustomImageListWheelScrollViewWidgetState();
+}
+
+class _CustomImageListWheelScrollViewWidgetState
+    extends State<CustomImageListWheelScrollViewWidget> {
+  static const double _itemExtent = 72;
+
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.controller.initialItem;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ListWheelScrollView.useDelegate(
-      controller: controller,
-      itemExtent: 72,
-      physics: const FixedExtentScrollPhysics(),
-      diameterRatio: 2.5,
-      onSelectedItemChanged: (index) => onSelectedItemChanged(index),
-      childDelegate: ListWheelChildBuilderDelegate(
-        builder: (context, index) {
-          if (index < items.length) {
-            return Center(
-              child: SvgPicture.asset(
-                items[index],
-                width: 56,
-                height: 56,
-                colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+    return Stack(
+      children: [
+        // Overlay de seleção — replica o estilo do CupertinoPicker
+        Center(
+          child: IgnorePointer(
+            child: Container(
+              height: _itemExtent,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
               ),
-            );
-          }
-          return null;
-        },
-        childCount: items.length,
-      ),
+            ),
+          ),
+        ),
+        ListWheelScrollView.useDelegate(
+          controller: widget.controller,
+          itemExtent: _itemExtent,
+          physics: const FixedExtentScrollPhysics(),
+          diameterRatio: 2.5,
+          onSelectedItemChanged: (index) {
+            setState(() => _selectedIndex = index);
+            widget.onSelectedItemChanged(index);
+          },
+          childDelegate: ListWheelChildBuilderDelegate(
+            builder: (context, index) {
+              if (index < 0 || index >= widget.items.length) return null;
+              final isSelected = index == _selectedIndex;
+              return Center(
+                child: SvgPicture.asset(
+                  widget.items[index],
+                  width: 48,
+                  height: 48,
+                  colorFilter: ColorFilter.mode(
+                    Colors.white.withValues(alpha: isSelected ? 1.0 : 0.3),
+                    BlendMode.srcIn,
+                  ),
+                ),
+              );
+            },
+            childCount: widget.items.length,
+          ),
+        ),
+      ],
     );
   }
 }

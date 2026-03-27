@@ -27,6 +27,7 @@ class AppStringsPortuguese {
 
   // Modals
   static const String musicalSignature = 'Assinatura Musical';
+  static const String subdivision = 'Subdivisão';
   static const String save = 'Salvar';
   static const String bpmLabel = 'BPM';
 
