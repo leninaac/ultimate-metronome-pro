@@ -7,12 +7,16 @@ import UserNotifications
 
     // ─── Engine nativa ───────────────────────────────────────────────────────
 
-    private lazy var metronomeEngine = MetronomeEngine()
+    lazy var metronomeEngine = MetronomeEngine()
+
+    // ─── Flutter Engine (pre-warmed, registrado antes do Dart rodar) ─────────
+
+    let flutterEngine = FlutterEngine(name: "main_engine")
 
     // ─── Nomes dos canais ────────────────────────────────────────────────────
 
-    private let alarmChannelName    = "br.com.lenin.canuto.ultimateMetronomePro"
-    private let metronomeChannel    = "br.com.lenincanuto.ultimateMetronomePro/metronome"
+    private let alarmChannelName     = "br.com.lenin.canuto.ultimateMetronomePro"
+    private let metronomeChannel     = "br.com.lenincanuto.ultimateMetronomePro/metronome"
     private let metronomeBeatChannel = "br.com.lenincanuto.ultimateMetronomePro/metronome/beats"
 
     // ─── Lifecycle ───────────────────────────────────────────────────────────
@@ -21,21 +25,27 @@ import UserNotifications
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        GeneratedPluginRegistrant.register(with: self)
+        // Inicia o engine e registra plugins ANTES do Dart executar
+        flutterEngine.run()
+        GeneratedPluginRegistrant.register(with: flutterEngine)
+        registerChannels()
 
         requestNotificationPermission()
-
-        let controller = window?.rootViewController as! FlutterViewController
-        registerAlarmChannel(controller: controller)
-        registerMetronomeChannels(controller: controller)
-
         UNUserNotificationCenter.current().delegate = self
 
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+        return true
     }
 
     override func applicationWillTerminate(_ application: UIApplication) {
         metronomeEngine.dispose()
+    }
+
+    // ─── Registro de canais ──────────────────────────────────────────────────
+
+    private func registerChannels() {
+        let messenger = flutterEngine.binaryMessenger
+        registerAlarmChannel(messenger: messenger)
+        registerMetronomeChannels(messenger: messenger)
     }
 
     // ─── Notificações ────────────────────────────────────────────────────────
@@ -48,9 +58,8 @@ import UserNotifications
         }
     }
 
-    // Canal de notificações/alarme (inalterado)
-    private func registerAlarmChannel(controller: FlutterViewController) {
-        FlutterMethodChannel(name: alarmChannelName, binaryMessenger: controller.binaryMessenger)
+    private func registerAlarmChannel(messenger: FlutterBinaryMessenger) {
+        FlutterMethodChannel(name: alarmChannelName, binaryMessenger: messenger)
             .setMethodCallHandler { [weak self] call, result in
                 guard call.method == "showNotification",
                       let args  = call.arguments as? [String: Any],
@@ -67,14 +76,10 @@ import UserNotifications
 
     // ─── Canais do metrônomo ─────────────────────────────────────────────────
 
-    private func registerMetronomeChannels(controller: FlutterViewController) {
-        let messenger = controller.binaryMessenger
-
-        // EventChannel — emite batidas para o Flutter
+    private func registerMetronomeChannels(messenger: FlutterBinaryMessenger) {
         FlutterEventChannel(name: metronomeBeatChannel, binaryMessenger: messenger)
             .setStreamHandler(MetronomeBeatStreamHandler(engine: metronomeEngine))
 
-        // MethodChannel — recebe comandos do Flutter
         FlutterMethodChannel(name: metronomeChannel, binaryMessenger: messenger)
             .setMethodCallHandler { [weak self] call, result in
                 self?.handleMetronomeCall(call: call, result: result)
@@ -132,7 +137,7 @@ import UserNotifications
         }
     }
 
-    // ─── Notificação nativa iOS (inalterada) ─────────────────────────────────
+    // ─── Notificação nativa iOS ───────────────────────────────────────────────
 
     func showNativeIosNotification(title: String, body: String) {
         let content       = UNMutableNotificationContent()
@@ -169,7 +174,7 @@ extension AppDelegate {
     }
 }
 
-// ─── FlutterStreamHandler para o EventChannel ─────────────────────────────────
+// ─── FlutterStreamHandler para o EventChannel ────────────────────────────────
 
 class MetronomeBeatStreamHandler: NSObject, FlutterStreamHandler {
     private weak var engine: MetronomeEngine?

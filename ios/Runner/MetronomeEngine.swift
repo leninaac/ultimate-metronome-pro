@@ -1,5 +1,4 @@
 import AVFoundation
-import Darwin
 import Flutter
 
 class MetronomeEngine {
@@ -30,9 +29,6 @@ class MetronomeEngine {
     // Verificado em scheduling time no timingQueue — zero latência extra.
     private var mutePattern: [Bool] = [true]
 
-    // Converte nanosegundos para unidades de mach_absolute_time (host time).
-    private var timebaseInfo = mach_timebase_info_data_t()
-
     // ─── EventChannel ────────────────────────────────────────────────────────
 
     var eventSink: FlutterEventSink?
@@ -44,7 +40,6 @@ class MetronomeEngine {
     // ─── Init ────────────────────────────────────────────────────────────────
 
     init() {
-        mach_timebase_info(&timebaseInfo)
         setupAudioEngine()
         registerInterruptionObserver()
     }
@@ -55,11 +50,7 @@ class MetronomeEngine {
 
         do {
             let session = AVAudioSession.sharedInstance()
-            // .mixWithOthers: permite continuar tocando junto com música de outros apps.
-            // .playback sem AVAudioSessionCategoryOptionMixWithOthers já garante background audio,
-            // desde que UIBackgroundModes/audio esteja no Info.plist.
             try session.setCategory(.playback, mode: .default, options: .mixWithOthers)
-            // Buffer de I/O reduzido: ~5 ms de latência de saída (padrão é 23 ms).
             try session.setPreferredIOBufferDuration(0.005)
             try session.setActive(true)
         } catch {
@@ -112,10 +103,6 @@ class MetronomeEngine {
         }
         do {
             try audioEngine.start()
-            // Mantém os players rodando (saída silenciosa entre batidas).
-            // Buffers agendados são renderizados no instante correto pelo hardware.
-            tick1Player.play()
-            tick2Player.play()
         } catch {
             print("MetronomeEngine: erro ao iniciar AVAudioEngine: \(error)")
         }
@@ -190,13 +177,6 @@ class MetronomeEngine {
 
     // ─── Beat ────────────────────────────────────────────────────────────────
 
-    /// Converte nanosegundos para unidades de mach host time.
-    private func nsToHostTime(_ ns: UInt64) -> UInt64 {
-        // host_time = ns * denom / numer
-        // (inverso de: ns = host_time * numer / denom)
-        return ns &* UInt64(timebaseInfo.denom) / UInt64(timebaseInfo.numer)
-    }
-
     private func onBeat() {
         guard isRunning else { return }
 
@@ -214,16 +194,9 @@ class MetronomeEngine {
             let player = isFirst ? tick1Player : tick2Player
 
             if let buffer = buffer {
-                // Agendamento sample-accurate: programa o buffer para tocar exatamente
-                // no instante atual convertido para o clock de hardware da AVAudioEngine.
-                // Look-ahead de 5 ms garante que o pipeline de renderização não sofra
-                // underrun mesmo com o I/O buffer de 5 ms configurado acima.
-                let lookAheadNs: UInt64 = 5_000_000
-                let playHostTime = mach_absolute_time() + nsToHostTime(lookAheadNs)
-                let audioTime = AVAudioTime(hostTime: playHostTime)
-
-                player.scheduleBuffer(buffer, at: audioTime, options: .interrupts)
-                if !player.isPlaying { player.play() }
+                player.stop()
+                player.scheduleBuffer(buffer, at: nil, options: [])
+                player.play()
             }
         }
 
