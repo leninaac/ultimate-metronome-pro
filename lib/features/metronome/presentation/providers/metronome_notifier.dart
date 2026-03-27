@@ -8,8 +8,12 @@ import 'package:ultimate_metronome_pro/features/metronome/domain/repositories/me
 import 'package:ultimate_metronome_pro/features/metronome/domain/repositories/metronome_settings_repository.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/increment_bpm_on_measure_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/initialize_metronome_use_case.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/pause_metronome_use_case.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/resume_metronome_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/start_metronome_use_case.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/stop_metronome_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/update_bpm_use_case.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/update_sounds_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_datasource_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_settings_provider.dart';
 
@@ -21,7 +25,11 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   late MetronomeSettingsRepository _settingsRepository;
   late InitializeMetronomeUseCase _initializeUseCase;
   late StartMetronomeUseCase _startUseCase;
+  late StopMetronomeUseCase _stopUseCase;
+  late PauseMetronomeUseCase _pauseUseCase;
+  late ResumeMetronomeUseCase _resumeUseCase;
   late UpdateBpmUseCase _updateBpmUseCase;
+  late UpdateSoundsUseCase _updateSoundsUseCase;
   late IncrementBpmOnMeasureUseCase _incrementBpmUseCase;
 
   @override
@@ -30,7 +38,11 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     _settingsRepository = ref.watch(metronomeSettingsRepositoryProvider);
     _initializeUseCase = InitializeMetronomeUseCase(_repository);
     _startUseCase = StartMetronomeUseCase(_repository);
+    _stopUseCase = StopMetronomeUseCase(_repository);
+    _pauseUseCase = PauseMetronomeUseCase(_repository);
+    _resumeUseCase = ResumeMetronomeUseCase(_repository);
     _updateBpmUseCase = UpdateBpmUseCase(_repository);
+    _updateSoundsUseCase = UpdateSoundsUseCase(_repository);
     _incrementBpmUseCase = IncrementBpmOnMeasureUseCase(_repository);
 
     // Carrega configurações salvas e aplica ao estado quando disponíveis.
@@ -62,7 +74,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     if (settings.tick1Path != MetronomeSettings.defaults.tick1Path ||
         settings.tick2Path != MetronomeSettings.defaults.tick2Path) {
       unawaited(
-        _repository.updateSounds(
+        _updateSoundsUseCase(
           tick1Path: settings.tick1Path,
           tick2Path: settings.tick2Path,
         ),
@@ -71,12 +83,12 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   }
 
   MetronomeSettings _currentSettings() => MetronomeSettings(
-        bpm: state.bpm,
-        numerator: state.numerator,
-        denominator: state.denominator,
-        tick1Path: state.selectedTick1,
-        tick2Path: state.selectedTick2,
-      );
+    bpm: state.bpm,
+    numerator: state.numerator,
+    denominator: state.denominator,
+    tick1Path: state.selectedTick1,
+    tick2Path: state.selectedTick2,
+  );
 
   // ─── Controles ────────────────────────────────────────────────────────────
 
@@ -103,7 +115,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   }
 
   Future<void> stop() async {
-    await _repository.stop();
+    await _stopUseCase();
     state = state.copyWith(
       isRunning: false,
       isPaused: false,
@@ -114,13 +126,13 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
 
   Future<void> pause() async {
     if (!state.isRunning) return;
-    await _repository.pause();
+    await _pauseUseCase();
     state = state.copyWith(isRunning: false, isPaused: true);
   }
 
   Future<void> resume() async {
     if (!state.isPaused) return;
-    await _repository.resume();
+    await _resumeUseCase();
     state = state.copyWith(isRunning: true, isPaused: false);
   }
 
@@ -139,7 +151,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   Future<void> setNumerator(int numerator) async {
     state = state.copyWith(numerator: numerator, currentMeasureCount: 0);
     if (state.isRunning) {
-      await _repository.stop();
+      await _stopUseCase();
       await _startUseCase(
         intervalMs: state.intervalMs,
         numerator: state.ticksPerMeasure,
@@ -158,7 +170,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
   Future<void> setSubdivision(int subdivision) async {
     state = state.copyWith(subdivision: subdivision);
     if (state.isRunning) {
-      await _repository.stop();
+      await _stopUseCase();
       await _startUseCase(
         intervalMs: state.intervalMs,
         numerator: state.ticksPerMeasure,
@@ -166,6 +178,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
       );
       state = state.copyWith(currentBeat: 1);
     }
+    unawaited(_settingsRepository.save(_currentSettings()));
   }
 
   Future<void> setSounds({
@@ -173,7 +186,7 @@ class MetronomeNotifier extends Notifier<MetronomeState> {
     required String tick2Path,
   }) async {
     state = state.copyWith(selectedTick1: tick1Path, selectedTick2: tick2Path);
-    await _repository.updateSounds(tick1Path: tick1Path, tick2Path: tick2Path);
+    await _updateSoundsUseCase(tick1Path: tick1Path, tick2Path: tick2Path);
     unawaited(_settingsRepository.save(_currentSettings()));
   }
 
