@@ -34,11 +34,27 @@ void main() {
       expect(colors.accent, AppColorPalette.accentLight);
     });
 
-    testWidgets('lerp interpolates between dark and light', (tester) async {
+    test('lerp at t=0.5 produces midpoint accent', () {
       final result = AppThemeColors.dark.lerp(AppThemeColors.light, 0.5);
-      expect(result, isA<AppThemeColors>());
-      expect(result.accent, isNot(AppColorPalette.accentDark));
-      expect(result.accent, isNot(AppColorPalette.accentLight));
+      expect(
+        result.accent,
+        Color.lerp(AppColorPalette.accentDark, AppColorPalette.accentLight, 0.5),
+      );
+    });
+
+    test('lerp at t=0 returns dark values', () {
+      final result = AppThemeColors.dark.lerp(AppThemeColors.light, 0.0);
+      expect(result.accent, AppColorPalette.accentDark);
+    });
+
+    test('lerp at t=1 returns light values', () {
+      final result = AppThemeColors.dark.lerp(AppThemeColors.light, 1.0);
+      expect(result.accent, AppColorPalette.accentLight);
+    });
+
+    test('lerp with null returns this', () {
+      final result = AppThemeColors.dark.lerp(null, 0.5);
+      expect(result.accent, AppColorPalette.accentDark);
     });
   });
 }

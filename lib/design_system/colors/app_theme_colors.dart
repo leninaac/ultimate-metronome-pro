@@ -102,8 +102,12 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     toggleInactive: AppColorPalette.borderAccentLight,
   );
 
-  static AppThemeColors of(BuildContext context) =>
-      Theme.of(context).extension<AppThemeColors>()!;
+  static AppThemeColors of(BuildContext context) {
+    final ext = Theme.of(context).extension<AppThemeColors>();
+    assert(ext != null, 'AppThemeColors not found in Theme. '
+        'Add it to ThemeData.extensions.');
+    return ext ?? AppThemeColors.dark;
+  }
 
   @override
   AppThemeColors copyWith({
