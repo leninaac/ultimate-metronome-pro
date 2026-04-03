@@ -32,7 +32,7 @@ class AppColorPalette {
   static const Color _tealSubtleLight = Color(0xFFC8E6E6);
   static const Color _tealInputLight = Color(0xFFD4EEEE);
   static const Color _accentLight = Color(0xFF007A7A);
-  static const Color _borderLight = Color(0xFFE0E0E0);
+  static const Color _textPrimaryLight = Color(0xFF007A7A); // same as _accentLight for now
   static const Color _handleLight = Color(0xFFCCCCCC);
 
   // ── Shared primitives ────────────────────────────────────────────────────────
@@ -43,12 +43,12 @@ class AppColorPalette {
   // ── Dark semantic aliases ─────────────────────────────────────────────────────
   static const Color backgroundDark = _dark900;
   static const Color surfaceDark = _dark800;
-  static const Color cardDark = _dark700;
-  static const Color borderDark = _dark700;
+  static const Color cardDark  = _dark700;   // intentional: card surface = border in dark theme
+  static const Color borderDark = _dark700;  // intentional: see cardDark above
   static const Color cardExpandedDark = _dark700teal;
-  static const Color borderAccentDark = _tealSubtleDark;
-  static const Color sliderTrackDark = _tealSubtleDark;
-  static const Color inputFieldDark = _tealSubtleDark;
+  static const Color borderAccentDark   = _tealSubtleDark; // intentional: teal elements share muted primitive
+  static const Color sliderTrackDark    = _tealSubtleDark; // intentional: see borderAccentDark
+  static const Color inputFieldDark     = _tealSubtleDark; // intentional: see borderAccentDark
   static const Color accentDark = _accentDark;
   static const Color textPrimaryDark = _grey200;
   static const Color textSecondaryDark = _grey400;
@@ -61,12 +61,14 @@ class AppColorPalette {
   static const Color cardLight = _light200;
   static const Color cardExpandedLight = _tealFaintLight;
   static const Color cardExpandedHeaderLight = _tealLightMid;
-  static const Color borderLight = _borderLight;
+  static const Color borderLight = _grey200;
   static const Color borderAccentLight = _tealLightMid;
   static const Color sliderTrackLight = _tealSubtleLight;
   static const Color inputFieldLight = _tealInputLight;
   static const Color accentLight = _accentLight;
-  static const Color textPrimaryLight = _accentLight;
+  static const Color textPrimaryLight = _textPrimaryLight;
+  static const Color textSecondaryLight = _accentLight;
+  static const Color textInactiveLight = _accentLight;
   static const Color dragHandleLight = _handleLight;
 
   // ── Shared semantic aliases ───────────────────────────────────────────────────
