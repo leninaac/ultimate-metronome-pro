@@ -1,71 +1,96 @@
 import 'package:flutter/material.dart';
-import '../../design_system/colors/app_colors.dart';
-import '../../features/presenter/widgets/styles/app_text_styles.dart';
+import '../../design_system/colors/app_color_palette.dart';
+import '../../design_system/colors/app_theme_colors.dart';
+import '../../design_system/typography/app_text_theme.dart';
 
 class AppThemes {
-  static final ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.backgroundPrimary,
-      onPrimary: AppColors.neonCyan,
-      secondary: AppColors.backgroundPrimary,
-      onSecondary: AppColors.surfaceSecondary,
-      surface: AppColors.backgroundPrimary,
-      onSurface: AppColors.neonCyan,
-      error: AppColors.feedbackError,
-      onTertiary: AppColors.textInactive,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.backgroundPrimary,
-      foregroundColor: AppColors.surfaceSecondary,
-      elevation: 0,
-    ),
-    cardColor: AppColors.surfaceSecondary,
-    cardTheme: CardThemeData(
-      color: AppColors.surfaceSecondary,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ),
-    sliderTheme: SliderThemeData(
-      valueIndicatorColor: AppColors.neonCyan,
-      valueIndicatorTextStyle: AppTextStyles.regularTextStyle(color: AppColors.backgroundPrimary),
-      showValueIndicator: ShowValueIndicator.onDrag,
-    ),
-  );
+  AppThemes._();
 
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
-      primary: AppColors.backgroundPrimary,
-      onPrimary: AppColors.neonCyan,
-      secondary: AppColors.backgroundPrimary,
-      onSecondary: AppColors.surfaceSecondary,
-      surface: AppColors.backgroundPrimary,
-      onSurface: AppColors.neonCyan,
-      error: AppColors.feedbackError,
-      onTertiary: AppColors.textInactive,
+      primary: AppColorPalette.accentDark,
+      onPrimary: Color(0xFFFFFFFF),
+      secondary: AppColorPalette.borderAccentDark,
+      onSecondary: Color(0xFFFFFFFF),
+      surface: AppColorPalette.surfaceDark,
+      onSurface: AppColorPalette.textPrimaryDark,
+      surfaceContainerHighest: AppColorPalette.cardDark,
+      error: AppColorPalette.feedbackError,
+      onError: Color(0xFFFFFFFF),
     ),
+    extensions: const [AppThemeColors.dark],
+    textTheme: AppTextTheme.build(),
+    scaffoldBackgroundColor: AppColorPalette.backgroundDark,
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.backgroundPrimary,
-      foregroundColor: AppColors.surfaceSecondary,
+      backgroundColor: AppColorPalette.surfaceDark,
+      foregroundColor: AppColorPalette.accentDark,
       elevation: 0,
     ),
-    cardColor: AppColors.surfaceSecondary,
     cardTheme: CardThemeData(
-      color: AppColors.surfaceSecondary,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: AppColorPalette.cardDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColorPalette.borderAccentDark, width: 1),
+      ),
     ),
     sliderTheme: SliderThemeData(
-      valueIndicatorColor: AppColors.neonCyan,
-      valueIndicatorTextStyle: const TextStyle(
-        color: AppColors.backgroundPrimary,
-        fontSize: 16.0,
-        fontWeight: FontWeight.bold,
-      ),
+      activeTrackColor: AppColorPalette.accentDark,
+      inactiveTrackColor: AppColorPalette.sliderTrackDark,
+      thumbColor: AppColorPalette.accentDark,
+      overlayColor: AppColorPalette.accentDark.withValues(alpha: 0.12),
+      valueIndicatorColor: AppColorPalette.accentDark,
       showValueIndicator: ShowValueIndicator.onDrag,
+    ),
+    dividerTheme: const DividerThemeData(
+      color: AppColorPalette.borderDark,
+      thickness: 1,
+    ),
+  );
+
+  static final ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    colorScheme: const ColorScheme.light(
+      primary: AppColorPalette.accentLight,
+      onPrimary: Color(0xFFFFFFFF),
+      secondary: AppColorPalette.borderAccentLight,
+      onSecondary: Color(0xFFFFFFFF),
+      surface: AppColorPalette.surfaceLight,
+      onSurface: AppColorPalette.textPrimaryLight,
+      surfaceContainerHighest: AppColorPalette.cardLight,
+      error: AppColorPalette.feedbackError,
+      onError: Color(0xFFFFFFFF),
+    ),
+    extensions: const [AppThemeColors.light],
+    textTheme: AppTextTheme.build(),
+    scaffoldBackgroundColor: AppColorPalette.backgroundLight,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColorPalette.surfaceLight,
+      foregroundColor: AppColorPalette.accentLight,
+      elevation: 0,
+    ),
+    cardTheme: CardThemeData(
+      color: AppColorPalette.cardLight,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColorPalette.borderAccentLight, width: 1),
+      ),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: AppColorPalette.accentLight,
+      inactiveTrackColor: AppColorPalette.sliderTrackLight,
+      thumbColor: AppColorPalette.accentLight,
+      overlayColor: AppColorPalette.accentLight.withValues(alpha: 0.12),
+      valueIndicatorColor: AppColorPalette.accentLight,
+      showValueIndicator: ShowValueIndicator.onDrag,
+    ),
+    dividerTheme: const DividerThemeData(
+      color: AppColorPalette.borderLight,
+      thickness: 1,
     ),
   );
 }
