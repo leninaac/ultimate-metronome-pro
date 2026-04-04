@@ -68,21 +68,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   child: Column(
                     children: [
                       _ThemeTile(
-                        label: 'Sistema',
+                        label: AppStringsPortuguese.themeSystem,
                         icon: Icons.settings_brightness,
                         selected: themeMode == ThemeMode.system,
                         onTap: () => themeNotifier.setThemeMode(ThemeMode.system),
                       ),
                       const Divider(height: 1),
                       _ThemeTile(
-                        label: 'Claro',
+                        label: AppStringsPortuguese.themeLight,
                         icon: Icons.light_mode_outlined,
                         selected: themeMode == ThemeMode.light,
                         onTap: () => themeNotifier.setThemeMode(ThemeMode.light),
                       ),
                       const Divider(height: 1),
                       _ThemeTile(
-                        label: 'Escuro',
+                        label: AppStringsPortuguese.themeDark,
                         icon: Icons.dark_mode_outlined,
                         selected: themeMode == ThemeMode.dark,
                         onTap: () => themeNotifier.setThemeMode(ThemeMode.dark),

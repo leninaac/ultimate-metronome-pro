@@ -50,4 +50,32 @@ class AppStringsPortuguese {
   static const String sounds = 'Sons';
   static const String accentBeat = 'Batida de acento (tempo 1)';
   static const String normalBeat = 'Batidas normais';
+  static const String themeSystem = 'Sistema';
+  static const String themeLight = 'Claro';
+  static const String themeDark = 'Escuro';
+  static const String themeLightTooltip = 'Modo Claro (Clique para Escuro)';
+  static const String themeDarkTooltip = 'Modo Escuro (Clique para Sistema)';
+  static const String themeSystemTooltip = 'Modo Sistema (Clique para Claro)';
+
+  // Stopwatch modal
+  static const String dragToClose = 'arraste para fechar';
+  static const String previousLap = 'Volta anterior: ';
+  static const String pause = 'pausar';
+  static const String stop = 'parar';
+  static const String lap = 'volta';
+  static const String start = 'iniciar';
+
+  // Countdown modal
+  static const String countdownTitle = 'Contagem Regressiva';
+  static const String hours = 'Horas';
+  static const String minutes = 'Minutos';
+  static const String seconds = 'Segundos';
+  static const String swipeToAdjust = 'deslize para cima/baixo para ajustar';
+
+  // Router / Error
+  static const String pageNotFound = 'Página não encontrada: ';
+
+  // Alarm
+  static const String alarmTitle = 'Alarme';
+  static const String alarmBody = 'Tempo finalizado';
 }

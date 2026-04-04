@@ -48,15 +48,15 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
     switch (themeMode) {
       case ThemeMode.light:
         icon = Icons.light_mode_outlined;
-        tooltipText = 'Modo Claro (Clique para Escuro)';
+        tooltipText = AppStringsPortuguese.themeLightTooltip;
         break;
       case ThemeMode.dark:
         icon = Icons.dark_mode_outlined;
-        tooltipText = 'Modo Escuro (Clique para Sistema)';
+        tooltipText = AppStringsPortuguese.themeDarkTooltip;
         break;
       case ThemeMode.system:
         icon = Icons.settings_brightness;
-        tooltipText = 'Modo Sistema (Clique para Claro)';
+        tooltipText = AppStringsPortuguese.themeSystemTooltip;
         break;
     }
 

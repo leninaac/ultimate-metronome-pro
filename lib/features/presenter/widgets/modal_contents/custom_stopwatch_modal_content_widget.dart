@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 class CustomStopwatchModalContentWidget extends ConsumerStatefulWidget {
@@ -41,7 +42,7 @@ class _CustomStopwatchModalContentWidgetState
         children: [
           // ── Header ──────────────────────────────────────────────────────────
           Text(
-            'Cronômetro',
+            AppStringsPortuguese.stopwatch,
             style: TextStyle(
               color: accent,
               fontSize: 15,
@@ -50,7 +51,7 @@ class _CustomStopwatchModalContentWidgetState
           ),
           const SizedBox(height: 2),
           Text(
-            'arraste para fechar',
+            AppStringsPortuguese.dragToClose,
             style: TextStyle(color: accent.withValues(alpha: 0.35), fontSize: 9),
           ),
           SizedBox(height: AppSpacing.small(context)),
@@ -78,7 +79,7 @@ class _CustomStopwatchModalContentWidgetState
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Text(
-                'Volta anterior: ${_lastLap!.toCounterString()}',
+                '${AppStringsPortuguese.previousLap}${_lastLap!.toCounterString()}',
                 style: TextStyle(
                   color: accent.withValues(alpha: 0.7),
                   fontSize: 10,
@@ -95,7 +96,7 @@ class _CustomStopwatchModalContentWidgetState
             children: [
               _CircularButton(
                 icon: isRunning ? Icons.pause : Icons.play_arrow,
-                label: isRunning ? 'pausar' : 'iniciar',
+                label: isRunning ? AppStringsPortuguese.pause : AppStringsPortuguese.start,
                 color: onPrimary,
                 onTap: () {
                   if (isRunning) {
@@ -109,7 +110,7 @@ class _CustomStopwatchModalContentWidgetState
               SizedBox(width: AppSpacing.large(context)),
               _CircularButton(
                 icon: Icons.stop,
-                label: 'parar',
+                label: AppStringsPortuguese.stop,
                 color: onPrimary.withValues(alpha: 0.7),
                 onTap: () {
                   notifier.resetStopwatch();
@@ -122,7 +123,7 @@ class _CustomStopwatchModalContentWidgetState
               SizedBox(width: AppSpacing.large(context)),
               _CircularButton(
                 icon: Icons.flag_outlined,
-                label: 'volta',
+                label: AppStringsPortuguese.lap,
                 color: onPrimary.withValues(alpha: 0.6),
                 onTap: () {
                   final current = ref.read(timerNotifierProvider).elapsed;

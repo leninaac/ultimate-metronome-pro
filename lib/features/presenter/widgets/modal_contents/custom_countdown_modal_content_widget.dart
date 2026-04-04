@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 class CustomCountdownModalContentWidget extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _CustomCountdownModalContentWidgetState
         children: [
           // ── Header ──────────────────────────────────────────────────────────
           Text(
-            'Contagem Regressiva',
+            AppStringsPortuguese.countdownTitle,
             style: TextStyle(
               color: accent,
               fontSize: 15,
@@ -70,7 +71,7 @@ class _CustomCountdownModalContentWidgetState
           ),
           const SizedBox(height: 2),
           Text(
-            'arraste para fechar',
+            AppStringsPortuguese.dragToClose,
             style: TextStyle(color: accent.withValues(alpha: 0.35), fontSize: 9),
           ),
           SizedBox(height: AppSpacing.small(context)),
@@ -99,7 +100,7 @@ class _CustomCountdownModalContentWidgetState
                 children: [
                   _buildPicker(
                     context: context,
-                    label: 'Horas',
+                    label: AppStringsPortuguese.hours,
                     itemCount: 24,
                     initialValue: _hours,
                     accent: accent,
@@ -111,7 +112,7 @@ class _CustomCountdownModalContentWidgetState
                   ),
                   _buildPicker(
                     context: context,
-                    label: 'Minutos',
+                    label: AppStringsPortuguese.minutes,
                     itemCount: 60,
                     initialValue: _minutes,
                     accent: accent,
@@ -123,7 +124,7 @@ class _CustomCountdownModalContentWidgetState
                   ),
                   _buildPicker(
                     context: context,
-                    label: 'Segundos',
+                    label: AppStringsPortuguese.seconds,
                     itemCount: 60,
                     initialValue: _seconds,
                     accent: accent,
@@ -141,7 +142,7 @@ class _CustomCountdownModalContentWidgetState
           if (!isRunning) ...[
             const SizedBox(height: 4),
             Text(
-              'deslize para cima/baixo para ajustar',
+              AppStringsPortuguese.swipeToAdjust,
               style: TextStyle(
                 color: accent.withValues(alpha: 0.35),
                 fontSize: 9,
@@ -157,7 +158,7 @@ class _CustomCountdownModalContentWidgetState
             children: [
               _CircularButton(
                 icon: isRunning ? Icons.pause : Icons.play_arrow,
-                label: isRunning ? 'pausar' : 'iniciar',
+                label: isRunning ? AppStringsPortuguese.pause : AppStringsPortuguese.start,
                 color: onPrimary,
                 onTap: () {
                   if (isRunning) {
@@ -171,7 +172,7 @@ class _CustomCountdownModalContentWidgetState
               SizedBox(width: AppSpacing.large(context)),
               _CircularButton(
                 icon: Icons.stop,
-                label: 'parar',
+                label: AppStringsPortuguese.stop,
                 color: onPrimary.withValues(alpha: 0.6),
                 onTap: notifier.resetCountdown,
               ),
