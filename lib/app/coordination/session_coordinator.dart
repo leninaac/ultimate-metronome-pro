@@ -14,6 +14,21 @@ import 'package:ultimate_metronome_pro/features/timer/presentation/providers/tim
 /// - Timer para/pausa → Metrônomo para
 /// - Countdown finaliza → Metrônomo para + dispara alarme
 final sessionCoordinatorProvider = Provider<void>((ref) {
+  // Metrônomo parou → pausa o timer também.
+  ref.listen(metronomeNotifierProvider, (previous, next) {
+    if (previous?.isRunning == true && !next.isRunning) {
+      final timerNotifier = ref.read(timerNotifierProvider.notifier);
+      final timer = ref.read(timerNotifierProvider);
+      if (timer.isRunning) {
+        if (timer.isStopwatch) {
+          timerNotifier.pauseStopwatch();
+        } else if (timer.isCountdown) {
+          timerNotifier.pauseCountdown();
+        }
+      }
+    }
+  });
+
   ref.listen<TimerState>(timerNotifierProvider, (previous, next) {
     final metronome = ref.read(metronomeNotifierProvider.notifier);
 
@@ -37,6 +52,12 @@ final sessionCoordinatorProvider = Provider<void>((ref) {
 
     // Timer pausado manualmente → para o metrônomo.
     if (previous?.isRunning == true && !next.isRunning && !next.isCountdownFinished) {
+      metronome.stop();
+      return;
+    }
+
+    // Timer resetado (parado ou pausado) → para o metrônomo.
+    if (previous?.isIndefinite == false && next.isIndefinite) {
       metronome.stop();
     }
   });
