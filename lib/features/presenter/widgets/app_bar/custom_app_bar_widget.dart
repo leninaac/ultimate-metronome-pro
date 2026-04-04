@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/app/router/route_names.dart';
+import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
 
 import '../styles/app_text_styles.dart';
@@ -39,7 +40,7 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
   Widget _buildThemeToggle(BuildContext context, WidgetRef ref) {
     final themeMode =
         ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
-    final iconColor = Theme.of(context).colorScheme.onPrimary;
+    final iconColor = AppThemeColors.of(context).accent;
 
     final IconData icon;
     final String tooltipText;
@@ -68,22 +69,21 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
-    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final colors = AppThemeColors.of(context);
 
     switch (appBarType) {
       case AppBarType.centeredTitle:
         return AppBar(
-          backgroundColor: primaryColor,
+          backgroundColor: colors.surface,
           scrolledUnderElevation: 0,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            icon: Icon(Icons.menu, color: onPrimaryColor),
+            icon: Icon(Icons.menu, color: colors.accent),
             onPressed: () => context.push(RouteNames.settings),
           ),
           title: Text(
             title,
-            style: AppTextStyles.appBarTitleTextStyle(color: onPrimaryColor),
+            style: AppTextStyles.appBarTitleTextStyle(color: colors.accent),
           ),
           centerTitle: true,
           actions: [_buildThemeToggle(context, ref)],
@@ -91,7 +91,7 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
 
       case AppBarType.centeredTitleAndBackArrow:
         return AppBar(
-          backgroundColor: primaryColor,
+          backgroundColor: colors.surface,
           scrolledUnderElevation: 0,
           automaticallyImplyLeading: false,
           title: Row(
@@ -99,16 +99,12 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
             children: [
               GestureDetector(
                 onTap: callback,
-                child: Row(
-                  children: [
-                    Icon(Icons.arrow_back_ios, size: 19, color: onPrimaryColor),
-                  ],
-                ),
+                child: Icon(Icons.arrow_back_ios, size: 19, color: colors.accent),
               ),
               const SizedBox(width: 8),
               Text(
                 title,
-                style: AppTextStyles.appBarTitleTextStyle(color: onPrimaryColor),
+                style: AppTextStyles.appBarTitleTextStyle(color: colors.accent),
               ),
             ],
           ),
