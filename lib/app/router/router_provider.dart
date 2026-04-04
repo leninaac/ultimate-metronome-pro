@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/app/router/route_names.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/pages/metronome_page.dart';
 import 'package:ultimate_metronome_pro/features/presenter/modules/home/home_page.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/metronome/metronome_page.dart';
 import 'package:ultimate_metronome_pro/features/presenter/modules/settings/settings_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: RouteNames.home,
+    initialLocation: RouteNames.metronome,
     debugLogDiagnostics: true,
 
     errorBuilder:

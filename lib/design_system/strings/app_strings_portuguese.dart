@@ -15,8 +15,20 @@ class AppStringsPortuguese {
   static const String prestoTempoString = 'Presto';
   static const String prestissimoTempoString = 'Prestissimo';
 
+  // Metronome
+  static const String playing = 'TOCANDO';
+
+  // Auto BPM Card
+  static const String autoBpm = 'Auto BPM';
+  static const String autoBpmSubtitle = 'Incremento automático por compasso';
+  static const String measuresToChange = 'Compassos antes da mudança';
+  static const String bpmIncrement = 'Incremento de BPM';
+
   // HomePage
   static const String undefined = 'Indefinido';
+  static const String bpmControl = 'CONTROLE DE BPM';
+  static const String bpmSliderHint =
+      'deslize ou toque no círculo para ajustar';
   static const String decrementBpm = '-5';
   static const String incrementBpm = '+5';
   static const String changeBpmLabel = 'Mudar BPM: ';
@@ -33,6 +45,7 @@ class AppStringsPortuguese {
 
   // Settings
   static const String settings = 'Configurações';
+  static const String menu = 'Menu';
   static const String appearance = 'Aparência';
   static const String sounds = 'Sons';
   static const String accentBeat = 'Batida de acento (tempo 1)';

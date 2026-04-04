@@ -4,13 +4,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
+import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
-import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/buttons/pill_button_widget.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_auto_bpm_card.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_beat_indicators.dart';
@@ -18,24 +17,15 @@ import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/m
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_circular_display.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_play_controls.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 import '../../../../app/router/route_names.dart';
 
-/// Main metronome screen — pixel-faithful translation of `metronome_screen1_main.svg`.
-///
-/// Layout (top → bottom):
-///   AppBar  : hamburger | "Ultimate Metronome Pro" | settings ⚙
-///   Beats   : BEAT 4/4 row of N circles
-///   Display : Central circular BPM ring with arc, tempo, TOCANDO pill
-///   Actions : Play/Stop circle + TAP button
-///   BPM Card: slider + ±5 buttons + range labels
-///   Auto BPM: toggle card
-///   Footer  : ⏱ Cronômetro  |  ⏳ Countdown tab buttons
 class MetronomePage extends ConsumerWidget {
   const MetronomePage({super.key});
 
@@ -117,14 +107,6 @@ class MetronomePage extends ConsumerWidget {
       builder: (_) => const Dialog(child: CustomBpmModalContentWidget()),
     );
   }
-
-  void _showTimeSignatureDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder:
-          (_) => const Dialog(child: CustomTimeSignatureModalContentWidget()),
-    );
-  }
 }
 
 // ── App Bar ──────────────────────────────────────────────────────────────────
@@ -150,7 +132,7 @@ class _MetronomeAppBar extends ConsumerWidget {
                 size: AppDimens.iconSizeDefault,
               ),
               onPressed: () => Scaffold.of(context).openDrawer(),
-              tooltip: 'Menu',
+              tooltip: AppStringsPortuguese.menu,
             ),
 
             // Title
@@ -352,8 +334,10 @@ class _TimerBadge extends ConsumerWidget {
     final accent = AppThemeColors.of(context).accent;
     final textTheme = Theme.of(context).textTheme;
 
-    final isStopwatchActive = timer.isStopwatch && timer.elapsed > Duration.zero;
-    final isCountdownActive = timer.isCountdown && timer.countdownTarget > Duration.zero;
+    final isStopwatchActive =
+        timer.isStopwatch && timer.elapsed > Duration.zero;
+    final isCountdownActive =
+        timer.isCountdown && timer.countdownTarget > Duration.zero;
     final isVisible = isStopwatchActive || isCountdownActive;
 
     final String time;
@@ -373,37 +357,40 @@ class _TimerBadge extends ConsumerWidget {
       child: AnimatedOpacity(
         opacity: isVisible ? 1.0 : 0.0,
         duration: const Duration(milliseconds: 300),
-        child: isVisible
-            ? Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.medium(context),
-                  vertical: AppSpacing.extraSmall(context),
-                ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppDimens.pillBorderRadius),
-                  border: Border.all(
-                    color: accent.withValues(alpha: 0.3),
-                    width: AppDimens.thinBorderWidth,
+        child:
+            isVisible
+                ? Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.medium(context),
+                    vertical: AppSpacing.extraSmall(context),
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: accent, size: AppDimens.iconSizeSmall),
-                    SizedBox(width: AppSpacing.extraSmall(context)),
-                    Text(
-                      time,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: accent,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1,
-                      ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(
+                      AppDimens.pillBorderRadius,
                     ),
-                  ],
-                ),
-              )
-            : const SizedBox.shrink(),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.3),
+                      width: AppDimens.thinBorderWidth,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: accent, size: AppDimens.iconSizeSmall),
+                      SizedBox(width: AppSpacing.extraSmall(context)),
+                      Text(
+                        time,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+                : const SizedBox.shrink(),
       ),
     );
   }

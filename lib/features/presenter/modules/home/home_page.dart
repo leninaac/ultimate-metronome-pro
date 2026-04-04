@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/metronome_constants.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
@@ -210,8 +211,8 @@ class HomePage extends ConsumerWidget {
                   Expanded(
                     child: Slider(
                       value: metronome.bpm,
-                      min: AppDimens.minBpmSlider,
-                      max: AppDimens.maxBpmSlider,
+                      min: MetronomeConstants.minBpmSlider,
+                      max: MetronomeConstants.maxBpmSlider,
                       label: metronome.bpm.toInt().toString(),
                       onChanged: metronomeNotifier.setBpm,
                       activeColor: Theme.of(context).colorScheme.onPrimary,
@@ -291,8 +292,8 @@ class HomePage extends ConsumerWidget {
                       ),
                       Slider(
                         value: metronome.measuresToChange.toDouble(),
-                        min: AppDimens.minMeasuresToChange,
-                        max: AppDimens.maxMeasuresToChange,
+                        min: MetronomeConstants.minMeasuresToChange,
+                        max: MetronomeConstants.maxMeasuresToChange,
                         label: '${metronome.measuresToChange}',
                         onChanged: (v) => metronomeNotifier.configureBpmChange(
                           enabled: true,
@@ -310,8 +311,8 @@ class HomePage extends ConsumerWidget {
                       ),
                       Slider(
                         value: metronome.bpmChangeValue,
-                        min: AppDimens.minBpmChangeValue,
-                        max: AppDimens.maxBpmChangeValue,
+                        min: MetronomeConstants.minBpmChangeValue,
+                        max: MetronomeConstants.maxBpmChangeValue,
                         label: '${metronome.bpmChangeValue.round()}',
                         onChanged: (v) => metronomeNotifier.configureBpmChange(
                           enabled: true,

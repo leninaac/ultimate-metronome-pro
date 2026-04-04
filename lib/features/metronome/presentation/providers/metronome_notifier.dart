@@ -14,8 +14,8 @@ import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/start_
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/stop_metronome_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/update_bpm_use_case.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/usecases/update_sounds_use_case.dart';
-import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_datasource_provider.dart';
-import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_settings_provider.dart';
+import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_datasource_provider.dart';
+import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_settings_provider.dart';
 
 final metronomeNotifierProvider =
     NotifierProvider<MetronomeNotifier, MetronomeState>(MetronomeNotifier.new);

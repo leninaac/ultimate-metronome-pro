@@ -11,7 +11,7 @@ class AppThemes {
     brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
       primary: AppColorPalette.accentDark,
-      onPrimary: Color(0xFFFFFFFF),
+      onPrimary: AppColorPalette.accentDark,
       secondary: AppColorPalette.borderAccentDark,
       onSecondary: Color(0xFFFFFFFF),
       surface: AppColorPalette.surfaceDark,
@@ -55,7 +55,7 @@ class AppThemes {
     brightness: Brightness.light,
     colorScheme: const ColorScheme.light(
       primary: AppColorPalette.accentLight,
-      onPrimary: Color(0xFFFFFFFF),
+      onPrimary: AppColorPalette.accentLight,
       secondary: AppColorPalette.borderAccentLight,
       onSecondary: Color(0xFFFFFFFF),
       surface: AppColorPalette.surfaceLight,
