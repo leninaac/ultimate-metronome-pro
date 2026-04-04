@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 
 class CustomImageListWheelScrollViewWidget extends StatefulWidget {
   final FixedExtentScrollController controller;
@@ -38,9 +39,10 @@ class _CustomImageListWheelScrollViewWidgetState
         Center(
           child: IgnorePointer(
             child: Container(
+              width: 80,
               height: _itemExtent,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: AppThemeColors.of(context).accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
@@ -65,7 +67,7 @@ class _CustomImageListWheelScrollViewWidgetState
                   width: 48,
                   height: 48,
                   colorFilter: ColorFilter.mode(
-                    Colors.white.withValues(alpha: isSelected ? 1.0 : 0.3),
+                    Theme.of(context).colorScheme.onPrimary.withValues(alpha: isSelected ? 1.0 : 0.3),
                     BlendMode.srcIn,
                   ),
                 ),
