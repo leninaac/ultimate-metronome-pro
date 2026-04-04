@@ -2,9 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
-import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
+import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
+import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 class CustomCountdownModalContentWidget extends ConsumerStatefulWidget {
   const CustomCountdownModalContentWidget({super.key});
@@ -38,97 +38,142 @@ class _CustomCountdownModalContentWidgetState
   @override
   Widget build(BuildContext context) {
     final timer = ref.watch(timerNotifierProvider);
-    final timerNotifier = ref.read(timerNotifierProvider.notifier);
-
+    final notifier = ref.read(timerNotifierProvider.notifier);
     final isRunning = timer.isCountdown && timer.isRunning;
+    final colors = AppThemeColors.of(context);
+    final accent = colors.accent;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
+    final border = colors.border;
+
+    final displayDuration = isRunning
+        ? timer.remaining
+        : Duration(hours: _hours, minutes: _minutes, seconds: _seconds);
 
     return Padding(
-      padding: EdgeInsets.all(AppSpacing.medium(context)),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.medium(context),
+        AppSpacing.medium(context),
+        AppSpacing.medium(context),
+        AppSpacing.large(context),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // ── Header ──────────────────────────────────────────────────────────
           Text(
             'Contagem Regressiva',
-            style: AppTextStyles.regularTextStyle(
-              color: Theme.of(context).colorScheme.onPrimary,
+            style: TextStyle(
+              color: accent,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: AppSpacing.medium(context)),
+          const SizedBox(height: 2),
           Text(
-            isRunning
-                ? timer.remaining.toCounterString()
-                : Duration(hours: _hours, minutes: _minutes, seconds: _seconds)
-                    .toCounterString(),
-            style: AppTextStyles.appBarTitleTextStyle(
-              color: Theme.of(context).colorScheme.onPrimary,
+            'arraste para fechar',
+            style: TextStyle(color: accent.withValues(alpha: 0.35), fontSize: 9),
+          ),
+          SizedBox(height: AppSpacing.small(context)),
+          Divider(color: border, height: 1, thickness: 1),
+          SizedBox(height: AppSpacing.medium(context)),
+
+          // ── Timer preview ────────────────────────────────────────────────────
+          Text(
+            displayDuration.toCounterString(),
+            style: TextStyle(
+              color: accent,
+              fontSize: 36,
+              fontWeight: FontWeight.w300,
+              letterSpacing: 2,
             ),
           ),
+
           SizedBox(height: AppSpacing.medium(context)),
-          SizedBox(
-            height: 150,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildPicker(
-                  context: context,
-                  label: 'Horas',
-                  itemCount: 24,
-                  initialValue: _hours,
-                  onSelectedItemChanged: (v) {
-                    setState(() => _hours = v);
-                    _updateTarget();
-                  },
-                ),
-                _buildPicker(
-                  context: context,
-                  label: 'Minutos',
-                  itemCount: 60,
-                  initialValue: _minutes,
-                  onSelectedItemChanged: (v) {
-                    setState(() => _minutes = v);
-                    _updateTarget();
-                  },
-                ),
-                _buildPicker(
-                  context: context,
-                  label: 'Segundos',
-                  itemCount: 60,
-                  initialValue: _seconds,
-                  onSelectedItemChanged: (v) {
-                    setState(() => _seconds = v);
-                    _updateTarget();
-                  },
-                ),
-              ],
+
+          // ── Pickers ──────────────────────────────────────────────────────────
+          if (!isRunning)
+            SizedBox(
+              height: 150,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildPicker(
+                    context: context,
+                    label: 'Horas',
+                    itemCount: 24,
+                    initialValue: _hours,
+                    accent: accent,
+                    valueColor: onPrimary,
+                    onSelectedItemChanged: (v) {
+                      setState(() => _hours = v);
+                      _updateTarget();
+                    },
+                  ),
+                  _buildPicker(
+                    context: context,
+                    label: 'Minutos',
+                    itemCount: 60,
+                    initialValue: _minutes,
+                    accent: accent,
+                    valueColor: onPrimary,
+                    onSelectedItemChanged: (v) {
+                      setState(() => _minutes = v);
+                      _updateTarget();
+                    },
+                  ),
+                  _buildPicker(
+                    context: context,
+                    label: 'Segundos',
+                    itemCount: 60,
+                    initialValue: _seconds,
+                    accent: accent,
+                    valueColor: onPrimary,
+                    onSelectedItemChanged: (v) {
+                      setState(() => _seconds = v);
+                      _updateTarget();
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.medium(context)),
+
+          // ── Hint ────────────────────────────────────────────────────────────
+          if (!isRunning) ...[
+            const SizedBox(height: 4),
+            Text(
+              'deslize para cima/baixo para ajustar',
+              style: TextStyle(
+                color: accent.withValues(alpha: 0.35),
+                fontSize: 9,
+              ),
+            ),
+          ],
+
+          SizedBox(height: AppSpacing.large(context)),
+
+          // ── Control buttons ──────────────────────────────────────────────────
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(
-                icon: Icon(
-                  isRunning ? Icons.pause : Icons.play_arrow,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
-                onPressed: () {
+              _CircularButton(
+                icon: isRunning ? Icons.pause : Icons.play_arrow,
+                label: isRunning ? 'pausar' : 'iniciar',
+                color: onPrimary,
+                onTap: () {
                   if (isRunning) {
-                    // SessionCoordinator para o metrônomo automaticamente.
-                    timerNotifier.pauseCountdown();
+                    notifier.pauseCountdown();
                   } else {
-                    // SessionCoordinator inicia o metrônomo automaticamente.
-                    timerNotifier.startCountdown(Duration.zero);
+                    notifier.startCountdown(Duration.zero);
                     Navigator.pop(context);
                   }
                 },
               ),
-              SizedBox(width: AppSpacing.medium(context)),
-              IconButton(
-                icon: Icon(
-                  Icons.stop,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
-                onPressed: timerNotifier.resetCountdown,
+              SizedBox(width: AppSpacing.large(context)),
+              _CircularButton(
+                icon: Icons.stop,
+                label: 'parar',
+                color: onPrimary.withValues(alpha: 0.6),
+                onTap: notifier.resetCountdown,
               ),
             ],
           ),
@@ -142,19 +187,23 @@ class _CustomCountdownModalContentWidgetState
     required String label,
     required int itemCount,
     required int initialValue,
+    required Color accent,
+    required Color valueColor,
     required ValueChanged<int> onSelectedItemChanged,
   }) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
-          style: AppTextStyles.regularTextStyle(
-            color: Theme.of(context).colorScheme.onPrimary,
+          style: TextStyle(
+            color: accent.withValues(alpha: 0.5),
+            fontSize: 11,
           ),
         ),
         SizedBox(
           width: 80,
-          height: 100,
+          height: 120,
           child: CupertinoPicker(
             scrollController: FixedExtentScrollController(initialItem: initialValue),
             itemExtent: 32,
@@ -163,8 +212,10 @@ class _CustomCountdownModalContentWidgetState
               return Center(
                 child: Text(
                   index.toString().padLeft(2, '0'),
-                  style: AppTextStyles.regularTextStyle(
-                    color: Theme.of(context).colorScheme.onPrimary,
+                  style: TextStyle(
+                    color: valueColor,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               );
@@ -172,6 +223,49 @@ class _CustomCountdownModalContentWidgetState
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CircularButton extends StatelessWidget {
+  const _CircularButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 1.5),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color.withValues(alpha: 0.5),
+              fontSize: 9,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
