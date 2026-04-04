@@ -4,10 +4,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
-import 'package:ultimate_metronome_pro/design_system/colors/app_colors.dart';
+import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
+import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
-import 'package:ultimate_metronome_pro/design_system/typography/app_font_names.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
+import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
+import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
+import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/buttons/pill_button_widget.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_auto_bpm_card.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_beat_indicators.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_bpm_control_card.dart';
@@ -16,6 +20,7 @@ import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/m
 import 'package:ultimate_metronome_pro/features/presenter/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 
@@ -34,16 +39,12 @@ import '../../../../app/router/route_names.dart';
 class MetronomePage extends ConsumerWidget {
   const MetronomePage({super.key});
 
-  // ── colours directly from SVG ─────────────────────────────────────────────
-  static const Color _bg = Color(0xFF0F0F0F);
-  static const Color _headerBg = Color(0xFF141414);
-  static const Color _divider = Color(0xFF1E1E1E);
-  static const Color _cyan = AppColors.neonCyan;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppThemeColors.of(context);
+
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: colors.background,
       body: Column(
         children: [
           // ── App Bar ───────────────────────────────────────────────────────
@@ -71,10 +72,15 @@ class MetronomePage extends ConsumerWidget {
 
                   // ── Central BPM circle ────────────────────────────────────
                   MetronomeCircularDisplay(
-                    onTap: () => _showTimeSignatureDialog(context),
+                    onTap: () => _showBpmDialog(context),
                   ),
 
-                  SizedBox(height: AppSpacing.large(context)),
+                  SizedBox(height: AppSpacing.small(context)),
+
+                  // ── Timer badge ───────────────────────────────────────────
+                  const _TimerBadge(),
+
+                  SizedBox(height: AppSpacing.small(context)),
 
                   // ── Play / TAP ────────────────────────────────────────────
                   const MetronomePlayControls(),
@@ -96,12 +102,19 @@ class MetronomePage extends ConsumerWidget {
           ),
 
           // ── Footer Divider ────────────────────────────────────────────────
-          const Divider(color: _divider, height: 1, thickness: 1),
+          Divider(color: colors.border, height: 1, thickness: 1),
 
           // ── Footer nav bar ────────────────────────────────────────────────
           _MetronomeFooterNav(),
         ],
       ),
+    );
+  }
+
+  void _showBpmDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => const Dialog(child: CustomBpmModalContentWidget()),
     );
   }
 
@@ -119,19 +132,22 @@ class MetronomePage extends ConsumerWidget {
 class _MetronomeAppBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppThemeColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
     return SafeArea(
       bottom: false,
       child: Container(
         height: 52,
-        color: MetronomePage._headerBg,
+        color: colors.surface,
         child: Row(
           children: [
             // Hamburger button
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.menu,
-                color: MetronomePage._cyan,
-                size: 22,
+                color: colors.accent,
+                size: AppDimens.iconSizeDefault,
               ),
               onPressed: () => Scaffold.of(context).openDrawer(),
               tooltip: 'Menu',
@@ -140,29 +156,21 @@ class _MetronomeAppBar extends ConsumerWidget {
             // Title
             Expanded(
               child: Text(
-                'Ultimate Metronome Pro',
+                AppStringsPortuguese.appName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: AppFonts.modernSansFont,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: MetronomePage._cyan,
-                ),
+                style: textTheme.bodySmall?.copyWith(color: colors.accent),
               ),
             ),
 
             // Settings
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.settings_outlined,
-                color: MetronomePage._cyan,
-                size: 22,
+                color: colors.accent,
+                size: AppDimens.iconSizeDefault,
               ),
-              onPressed: () {
-                // Navigate to settings — hook this to your existing routing
-                context.push(RouteNames.settings);
-              },
-              tooltip: 'Configurações',
+              onPressed: () => context.push(RouteNames.settings),
+              tooltip: AppStringsPortuguese.settings,
             ),
           ],
         ),
@@ -176,20 +184,20 @@ class _MetronomeAppBar extends ConsumerWidget {
 class _MetronomeFooterNav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppThemeColors.of(context);
+
     return SafeArea(
       top: false,
       child: Container(
         height: 60,
-        color: MetronomePage._bg,
+        color: colors.background,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.large(context)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            // Cronômetro — same as homePage
             _FooterNavButton(
               icon: Icons.timer_outlined,
-              label: 'Cronômetro',
-              isActive: true,
+              label: AppStringsPortuguese.stopwatch,
               onTap:
                   () => showModalBottomSheet(
                     context: context,
@@ -200,12 +208,9 @@ class _MetronomeFooterNav extends ConsumerWidget {
                         ),
                   ),
             ),
-
-            // Countdown — same as homePage
             _FooterNavButton(
               icon: Icons.hourglass_bottom_outlined,
-              label: 'Countdown',
-              isActive: false,
+              label: AppStringsPortuguese.countdown,
               onTap:
                   () => showModalBottomSheet(
                     context: context,
@@ -227,18 +232,18 @@ class _FooterNavButton extends StatelessWidget {
   const _FooterNavButton({
     required this.icon,
     required this.label,
-    required this.isActive,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final bool isActive;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = MetronomePage._cyan.withValues(alpha: isActive ? 1.0 : 0.5);
+    final color = Theme.of(context).colorScheme.onPrimary;
+    final textTheme = Theme.of(context).textTheme;
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -248,22 +253,15 @@ class _FooterNavButton extends StatelessWidget {
           vertical: AppSpacing.extraSmall(context),
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: color, width: 1),
+          borderRadius: BorderRadius.circular(AppDimens.pillBorderRadius),
+          border: Border.all(color: color, width: AppDimens.thinBorderWidth),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 16),
+            Icon(icon, color: color, size: AppDimens.iconSizeSmall),
             SizedBox(width: AppSpacing.extraSmall(context)),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: AppFonts.modernSansFont,
-                fontSize: 12,
-                color: color,
-              ),
-            ),
+            Text(label, style: textTheme.labelSmall?.copyWith(color: color)),
           ],
         ),
       ),
@@ -279,13 +277,12 @@ class _FooterNavButton extends StatelessWidget {
 class _MetronomeSignatureRow extends ConsumerWidget {
   const _MetronomeSignatureRow();
 
-  static const Color _cyan = AppColors.neonCyan;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final accent = AppThemeColors.of(context).accent;
+    final textTheme = Theme.of(context).textTheme;
     final metronome = ref.watch(metronomeNotifierProvider);
 
-    // Resolve current subdivision icon — same logic as homePage's _TimeSignatureRow
     final subdivisionIndex = AppMusicalSignatures
         .kAppSubdivisionMusicalSignature
         .indexOf(metronome.subdivision)
@@ -298,7 +295,7 @@ class _MetronomeSignatureRow extends ConsumerWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // ── Compasso / Time Signature ──────────────────────────────────────
-        _PillButton(
+        PillButtonWidget(
           onTap:
               () => showDialog(
                 context: context,
@@ -309,19 +306,14 @@ class _MetronomeSignatureRow extends ConsumerWidget {
               ),
           child: Text(
             metronome.timeSignature,
-            style: const TextStyle(
-              fontFamily: AppFonts.modernSansFont,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: _cyan,
-            ),
+            style: textTheme.labelSmall?.copyWith(color: accent),
           ),
         ),
 
         SizedBox(width: AppSpacing.medium(context)),
 
         // ── Subdivisão ────────────────────────────────────────────────────
-        _PillButton(
+        PillButtonWidget(
           onTap:
               () => showDialog(
                 context: context,
@@ -334,39 +326,84 @@ class _MetronomeSignatureRow extends ConsumerWidget {
               subdivisionIcon.isNotEmpty
                   ? SvgPicture.asset(
                     subdivisionIcon,
-                    width: 22,
-                    height: 22,
-                    colorFilter: const ColorFilter.mode(_cyan, BlendMode.srcIn),
+                    width: AppDimens.iconSizeDefault,
+                    height: AppDimens.iconSizeDefault,
+                    colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
                   )
-                  : const Icon(Icons.music_note, color: _cyan, size: 18),
+                  : Icon(
+                    Icons.music_note,
+                    color: accent,
+                    size: AppDimens.iconSizeMedium,
+                  ),
         ),
       ],
     );
   }
 }
 
-/// Pill-shaped button — same visual style as the TAP TEMPO button.
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.child, required this.onTap});
+// ── Timer Badge ───────────────────────────────────────────────────────────────
 
-  final Widget child;
-  final VoidCallback onTap;
+class _TimerBadge extends ConsumerWidget {
+  const _TimerBadge();
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 28,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.medium(context)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.neonCyan.withValues(alpha: 0.6),
-            width: 1,
-          ),
-        ),
-        child: Center(child: child),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timer = ref.watch(timerNotifierProvider);
+    final accent = AppThemeColors.of(context).accent;
+    final textTheme = Theme.of(context).textTheme;
+
+    final isStopwatchActive = timer.isStopwatch && timer.elapsed > Duration.zero;
+    final isCountdownActive = timer.isCountdown && timer.countdownTarget > Duration.zero;
+    final isVisible = isStopwatchActive || isCountdownActive;
+
+    final String time;
+    final IconData icon;
+
+    if (timer.isCountdown && isCountdownActive) {
+      time = timer.remaining.toCounterString();
+      icon = Icons.hourglass_bottom_outlined;
+    } else {
+      time = timer.elapsed.toCounterString();
+      icon = Icons.timer_outlined;
+    }
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      child: AnimatedOpacity(
+        opacity: isVisible ? 1.0 : 0.0,
+        duration: const Duration(milliseconds: 300),
+        child: isVisible
+            ? Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.medium(context),
+                  vertical: AppSpacing.extraSmall(context),
+                ),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppDimens.pillBorderRadius),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.3),
+                    width: AppDimens.thinBorderWidth,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: accent, size: AppDimens.iconSizeSmall),
+                    SizedBox(width: AppSpacing.extraSmall(context)),
+                    Text(
+                      time,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
