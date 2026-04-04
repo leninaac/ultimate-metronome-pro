@@ -5,6 +5,7 @@ import 'package:ultimate_metronome_pro/app/coordination/session_coordinator.dart
 import 'package:ultimate_metronome_pro/app/router/router_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/main/themes/app_theme.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
 
 class AppWidget extends ConsumerStatefulWidget {
@@ -34,7 +35,7 @@ class _AppWidgetState extends ConsumerState<AppWidget> {
     final themeMode = ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
 
     return MaterialApp.router(
-      title: 'Metrônomo',
+      title: AppStringsPortuguese.appTitle,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       theme: AppThemes.lightTheme,

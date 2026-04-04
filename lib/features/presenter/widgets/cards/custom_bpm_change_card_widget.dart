@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 
 import '../../../../design_system/dimens/app_spacing.dart';
@@ -30,7 +31,7 @@ class BpmChangeCardWidget extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Mudar BPM automaticamente',
+                    AppStringsPortuguese.changeBpmAutomatically,
                     style: AppTextStyles.subTitleTextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -48,7 +49,7 @@ class BpmChangeCardWidget extends ConsumerWidget {
             if (metronome.enableBpmChange) ...[
               const SizedBox(height: 12),
               CustomSliderWidget(
-                label: 'Compassos antes da mudança',
+                label: AppStringsPortuguese.measuresToChange,
                 value: metronome.measuresToChange.toDouble(),
                 min: 1,
                 max: 32,
@@ -60,7 +61,7 @@ class BpmChangeCardWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               CustomSliderWidget(
-                label: 'Incremento de BPM',
+                label: AppStringsPortuguese.bpmIncrement,
                 value: metronome.bpmChangeValue,
                 min: -20,
                 max: 20,

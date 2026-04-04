@@ -19,14 +19,14 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  static const _ticks = [
-    (path: AppAudios.tick1Audio, label: 'Tick 1'),
-    (path: AppAudios.tick2Audio, label: 'Tick 2'),
-    (path: AppAudios.tick3Audio, label: 'Tick 3'),
-    (path: AppAudios.tick4Audio, label: 'Tick 4'),
-    (path: AppAudios.tick5Audio, label: 'Tick 5'),
-    (path: AppAudios.tick6Audio, label: 'Tick 6'),
-    (path: AppAudios.tick7Audio, label: 'Tick 7'),
+  static final _ticks = [
+    (path: AppAudios.tick1Audio, label: '${AppStringsPortuguese.tick} 1'),
+    (path: AppAudios.tick2Audio, label: '${AppStringsPortuguese.tick} 2'),
+    (path: AppAudios.tick3Audio, label: '${AppStringsPortuguese.tick} 3'),
+    (path: AppAudios.tick4Audio, label: '${AppStringsPortuguese.tick} 4'),
+    (path: AppAudios.tick5Audio, label: '${AppStringsPortuguese.tick} 5'),
+    (path: AppAudios.tick6Audio, label: '${AppStringsPortuguese.tick} 6'),
+    (path: AppAudios.tick7Audio, label: '${AppStringsPortuguese.tick} 7'),
   ];
 
   PackageInfo? _packageInfo;

@@ -75,6 +75,29 @@ class AppStringsPortuguese {
   // Router / Error
   static const String pageNotFound = 'Página não encontrada: ';
 
+  // App Widget
+  static const String appTitle = 'Metrônomo';
+
+  // Bottom Row / BPM Toggle Menu
+  static const String timer = 'Timer';
+  static const String toggleBpm = 'Alternar BPM';
+  static const String byMeasure = 'Por Compasso';
+  static const String byTime = 'Por Tempo';
+  static const String changeBpmAfterSeconds = 'Alterar X BPM após X segundos';
+  static const String changeBpmAfterMeasures = 'Alterar X BPM após X Compassos';
+  static String afterNMeasures(int n) => 'Após $n Compassos';
+
+  // BPM Change Card
+  static const String changeBpmAutomatically = 'Mudar BPM automaticamente';
+
+  // Sound selection
+  static const String tick = 'Tick';
+
+  // Error Widget
+  static const String errorAppTitle = 'Erro na Aplicação';
+  static const String errorWidgetTitle = 'Erro';
+  static const String errorWidgetBody = 'Ocorreu um erro: ';
+
   // Alarm
   static const String alarmTitle = 'Alarme';
   static const String alarmBody = 'Tempo finalizado';

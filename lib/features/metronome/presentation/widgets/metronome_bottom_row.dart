@@ -9,6 +9,7 @@ import 'package:ultimate_metronome_pro/features/presenter/widgets/menus/custom_m
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/presenter/widgets/tabbars/custom_tab_bar_widget.dart';
+import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 class MetronomeBottomRow extends ConsumerWidget {
@@ -55,10 +56,10 @@ class MetronomeBottomRow extends ConsumerWidget {
               context: context,
               builder: (_) => CustomBottomSheetWidget(
                 content: CustomTabBarWidget(
-                  title: 'Cronômetro',
+                  title: AppStringsPortuguese.stopwatch,
                   tabLength: 2,
-                  firstTabTitle: 'Cronômetro',
-                  secondTabTitle: 'Timer',
+                  firstTabTitle: AppStringsPortuguese.stopwatch,
+                  secondTabTitle: AppStringsPortuguese.timer,
                   firstTabContent: const CustomStopwatchModalContentWidget(),
                   secondTabContent: const CustomCountdownModalContentWidget(),
                 ),
@@ -133,25 +134,25 @@ class _BpmChangeMenu extends ConsumerWidget {
           padding: const EdgeInsets.all(5),
           child: Column(
             children: [
-              const Text('Alternar BPM'),
+              const Text(AppStringsPortuguese.toggleBpm),
               const Divider(),
               MenuItemButton(
                 onPressed: () => showDialog(
                   context: context,
                   builder: (_) => const _BpmChangeByMeasureDialog(),
                 ),
-                child: const Text('Por Compasso'),
+                child: const Text(AppStringsPortuguese.byMeasure),
               ),
               MenuItemButton(
                 onPressed: () => showDialog(
                   context: context,
                   builder: (_) => CustomAlertDialog(
-                    title: 'Por Tempo',
+                    title: AppStringsPortuguese.byTime,
                     content: Column(
                       children: const [
                         Row(
                           children: [
-                            Text('Alterar X BPM após X segundos'),
+                            Text(AppStringsPortuguese.changeBpmAfterSeconds),
                           ],
                         ),
                       ],
@@ -159,7 +160,7 @@ class _BpmChangeMenu extends ConsumerWidget {
                     actions: const [],
                   ),
                 ),
-                child: const Text('Por Tempo'),
+                child: const Text(AppStringsPortuguese.byTime),
               ),
             ],
           ),
@@ -180,16 +181,16 @@ class _BpmChangeByMeasureDialog extends ConsumerWidget {
     final notifier = ref.read(metronomeNotifierProvider.notifier);
 
     return CustomAlertDialog(
-      title: 'Por Compasso',
+      title: AppStringsPortuguese.byMeasure,
       content: Column(
         children: [
-          const Text('Alterar X BPM após X Compassos'),
+          const Text(AppStringsPortuguese.changeBpmAfterMeasures),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(top: 10, left: 10, right: 10),
             child: Row(
               children: [
-                Text('${m.bpmChangeValue.toInt()} BPM'),
+                Text('${m.bpmChangeValue.toInt()} ${AppStringsPortuguese.bpmLabel}'),
                 const SizedBox(width: 10),
                 ElevatedButton(
                   onPressed: () => notifier.configureBpmChange(
@@ -214,7 +215,7 @@ class _BpmChangeByMeasureDialog extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 10, left: 10, right: 10),
             child: Row(
               children: [
-                Text('Após ${m.measuresToChange} Compassos'),
+                Text(AppStringsPortuguese.afterNMeasures(m.measuresToChange)),
                 const SizedBox(width: 10),
                 ElevatedButton(
                   onPressed: () => notifier.configureBpmChange(
