@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/app/app_initializer.dart';
 import 'package:ultimate_metronome_pro/core/providers/storage_providers.dart';
 
-import 'app_widget.dart';
+import 'package:ultimate_metronome_pro/app/app_widget.dart';
 import 'package:ultimate_metronome_pro/shared/widgets/errors/flutter_error_widget.dart';
 
 void main() async {
