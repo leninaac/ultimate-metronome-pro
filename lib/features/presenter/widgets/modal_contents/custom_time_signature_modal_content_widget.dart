@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/styles/app_text_styles.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 
 class CustomTimeSignatureModalContentWidget extends ConsumerStatefulWidget {

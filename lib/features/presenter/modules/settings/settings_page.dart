@@ -4,9 +4,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/app_bar/custom_app_bar_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/background/app_background_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/styles/app_text_styles.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/app_bar/custom_app_bar_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/background/app_background_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/styles/app_text_styles.dart';
 import 'package:ultimate_metronome_pro/design_system/themes/theme_notifier.dart';
 
 import '../../../../design_system/dimens/app_spacing.dart';

@@ -16,12 +16,12 @@ import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/m
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_bpm_control_card.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_circular_display.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_play_controls.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_bpm_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_subdivision_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_time_signature_modal_content_widget.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 import '../../../../app/router/route_names.dart';

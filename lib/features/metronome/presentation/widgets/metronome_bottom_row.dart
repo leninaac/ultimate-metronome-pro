@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/design_system/typography/app_font_names.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/alert_dialogs/custom_alert_dialog_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/menus/custom_menu_dropdown_button_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
-import 'package:ultimate_metronome_pro/features/presenter/widgets/tabbars/custom_tab_bar_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/alert_dialogs/custom_alert_dialog_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/bottom_sheet/custom_bottom_sheet_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/menus/custom_menu_dropdown_button_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_countdown_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/modal_contents/custom_stopwatch_modal_content_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/tabbars/custom_tab_bar_widget.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
