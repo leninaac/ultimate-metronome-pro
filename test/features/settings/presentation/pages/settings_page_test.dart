@@ -9,7 +9,7 @@ import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portugu
 import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_datasource_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_settings_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/settings/settings_page.dart';
+import 'package:ultimate_metronome_pro/features/settings/presentation/pages/settings_page.dart';
 import '../../../../mocks.dart';
 
 Widget buildSettings() {

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/app/router/route_names.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/pages/metronome_page.dart';
-import 'package:ultimate_metronome_pro/features/presenter/modules/settings/settings_page.dart';
+import 'package:ultimate_metronome_pro/features/settings/presentation/pages/settings_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
