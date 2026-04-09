@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../design_system/colors/app_colors.dart';
-import '../../../../../design_system/dimens/app_spacing.dart';
+import '../../../design_system/colors/app_colors.dart';
+import '../../../design_system/dimens/app_spacing.dart';
 
 class PillButtonWidget extends StatelessWidget {
   const PillButtonWidget({super.key, required this.child, required this.onTap});

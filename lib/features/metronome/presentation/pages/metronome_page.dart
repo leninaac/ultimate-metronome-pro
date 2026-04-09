@@ -10,7 +10,7 @@ import 'package:ultimate_metronome_pro/design_system/dimens/app_dimens.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
-import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/buttons/pill_button_widget.dart';
+import 'package:ultimate_metronome_pro/shared/widgets/buttons/pill_button_widget.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_auto_bpm_card.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_beat_indicators.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/widgets/metronome_bpm_control_card.dart';
