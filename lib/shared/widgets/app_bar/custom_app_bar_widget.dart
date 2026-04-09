@@ -6,7 +6,6 @@ import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dar
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/design_system/themes/theme_notifier.dart';
 
-import '../styles/app_text_styles.dart';
 
 enum AppBarType { centeredTitle, centeredTitleAndBackArrow }
 
@@ -84,7 +83,7 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
           ),
           title: Text(
             title,
-            style: AppTextStyles.appBarTitleTextStyle(color: colors.accent),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.accent),
           ),
           centerTitle: true,
           actions: [_buildThemeToggle(context, ref)],
@@ -105,7 +104,7 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
               const SizedBox(width: 8),
               Text(
                 title,
-                style: AppTextStyles.appBarTitleTextStyle(color: colors.accent),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.accent),
               ),
             ],
           ),

@@ -6,7 +6,6 @@ import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/shared/widgets/list_wheel_scroll_view/custom_image_list_wheel_scroll_view_widget.dart';
-import 'package:ultimate_metronome_pro/shared/widgets/styles/app_text_styles.dart';
 
 class CustomSubdivisionModalContentWidget extends ConsumerStatefulWidget {
   const CustomSubdivisionModalContentWidget({super.key});
@@ -52,7 +51,7 @@ class _CustomSubdivisionModalContentWidgetState
           children: [
             Text(
               AppStringsPortuguese.subdivision,
-              style: AppTextStyles.regularTextStyle(
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
@@ -74,7 +73,7 @@ class _CustomSubdivisionModalContentWidgetState
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(
                   AppStringsPortuguese.save,
-                  style: AppTextStyles.regularTextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimary,
                   ),
                 ),

@@ -6,7 +6,6 @@ import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portugu
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/shared/widgets/app_bar/custom_app_bar_widget.dart';
 import 'package:ultimate_metronome_pro/shared/widgets/background/app_background_widget.dart';
-import 'package:ultimate_metronome_pro/shared/widgets/styles/app_text_styles.dart';
 import 'package:ultimate_metronome_pro/design_system/themes/theme_notifier.dart';
 
 import '../../../../design_system/dimens/app_spacing.dart';
@@ -105,7 +104,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       children: [
                         Text(
                           AppStringsPortuguese.accentBeat,
-                          style: AppTextStyles.regularTextStyle(
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         ),
@@ -121,7 +120,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         SizedBox(height: AppSpacing.medium(context)),
                         Text(
                           AppStringsPortuguese.normalBeat,
-                          style: AppTextStyles.regularTextStyle(
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         ),
@@ -149,9 +148,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               _packageInfo != null
                   ? 'v${_packageInfo!.version} (${_packageInfo!.buildNumber})'
                   : '',
-              style: AppTextStyles.regularTextStyle(
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onTertiary,
-              ).copyWith(fontSize: 12),
+                fontSize: 12,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -171,9 +171,11 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label.toUpperCase(),
-      style: AppTextStyles.regularTextStyle(
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: Theme.of(context).colorScheme.onTertiary,
-      ).copyWith(fontSize: 12, letterSpacing: 1.2),
+        fontSize: 12,
+        letterSpacing: 1.2,
+      ),
     );
   }
 }
@@ -198,7 +200,7 @@ class _ThemeTile extends StatelessWidget {
       leading: Icon(icon, color: color),
       title: Text(
         label,
-        style: AppTextStyles.regularTextStyle(color: color),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
       ),
       trailing: selected
           ? Icon(Icons.check_circle, color: color)
@@ -225,7 +227,7 @@ class _TickDropdown extends StatelessWidget {
     return DropdownButtonFormField<String>(
       initialValue: selected,
       dropdownColor: Theme.of(context).cardColor,
-      style: AppTextStyles.regularTextStyle(color: color),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
       iconEnabledColor: color,
       decoration: InputDecoration(
         enabledBorder: OutlineInputBorder(
