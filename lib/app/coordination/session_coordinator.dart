@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
-import 'package:ultimate_metronome_pro/core/alarm_notifier/alarm_notifier.dart';
+import 'package:ultimate_metronome_pro/core/services/notifications/alarm_notifier.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import 'package:ultimate_metronome_pro/features/timer/domain/entities/timer_state.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
