@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ultimate_metronome_pro/app/router/route_names.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
-import 'package:ultimate_metronome_pro/main/themes/theme_notifier.dart';
+import 'package:ultimate_metronome_pro/design_system/themes/theme_notifier.dart';
 
 import '../styles/app_text_styles.dart';
 
