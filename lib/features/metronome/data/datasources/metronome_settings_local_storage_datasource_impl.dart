@@ -1,4 +1,4 @@
-import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/core/local_storage/local_storage_client.dart';
 import 'package:ultimate_metronome_pro/core/local_storage/local_storage_item.dart';
 import 'package:ultimate_metronome_pro/features/metronome/data/datasources/metronome_settings_datasource.dart';

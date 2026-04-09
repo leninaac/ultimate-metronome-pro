@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_tempo_enum.dart';
 
 part 'metronome_state.freezed.dart';

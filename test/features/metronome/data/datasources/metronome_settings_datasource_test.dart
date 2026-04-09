@@ -1,7 +1,7 @@
 // test/features/metronome/data/datasources/metronome_settings_datasource_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/core/local_storage/local_storage_item.dart';
 import 'package:ultimate_metronome_pro/features/metronome/data/datasources/metronome_settings_local_storage_datasource_impl.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/entities/metronome_settings.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
 import 'package:ultimate_metronome_pro/design_system/dimens/app_spacing.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';

@@ -1,6 +1,6 @@
 // test/features/metronome/domain/entities/metronome_settings_test.dart
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/entities/metronome_settings.dart';
 
 void main() {

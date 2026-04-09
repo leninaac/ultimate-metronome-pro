@@ -1,4 +1,4 @@
-import 'package:ultimate_metronome_pro/consts/audios/app_audios.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 
 /// Configurações persistíveis do metrônomo.
 /// Separada de MetronomeState (que contém estado de runtime como isRunning, currentBeat).

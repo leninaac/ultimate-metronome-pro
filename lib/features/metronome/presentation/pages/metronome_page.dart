@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ultimate_metronome_pro/consts/musical_signatures/app_musical_signatures.dart';
+import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_musical_signatures.dart';
 import 'package:ultimate_metronome_pro/core/enums/musical_notes_enum.dart';
 import 'package:ultimate_metronome_pro/core/utils/duration_extension.dart';
 import 'package:ultimate_metronome_pro/design_system/colors/app_theme_colors.dart';
