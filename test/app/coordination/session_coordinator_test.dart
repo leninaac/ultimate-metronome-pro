@@ -1,7 +1,6 @@
 // test/app/coordination/session_coordinator_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:ultimate_metronome_pro/app/coordination/session_coordinator.dart';
 import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_datasource_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_settings_provider.dart';

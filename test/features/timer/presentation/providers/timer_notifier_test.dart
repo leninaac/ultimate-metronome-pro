@@ -1,7 +1,6 @@
 // test/features/timer/presentation/providers/timer_notifier_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ultimate_metronome_pro/features/timer/domain/entities/timer_state.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
 
 ProviderContainer makeContainer() => ProviderContainer();

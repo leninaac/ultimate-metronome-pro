@@ -6,8 +6,6 @@ import 'package:ultimate_metronome_pro/features/metronome/data/providers/metrono
 import 'package:ultimate_metronome_pro/features/metronome/data/providers/metronome_settings_provider.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/entities/beat_event.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/entities/metronome_settings.dart';
-import 'package:ultimate_metronome_pro/features/metronome/domain/repositories/metronome_repository.dart';
-import 'package:ultimate_metronome_pro/features/metronome/domain/repositories/metronome_settings_repository.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
 import '../../../../mocks.dart';
 
@@ -208,8 +206,4 @@ void main() {
       expect(c.read(metronomeNotifierProvider).bpm, 180.0);
     });
   });
-}
-
-extension on ProviderContainer {
-  Future<void> pump() => Future.microtask(() {});
 }
