@@ -39,11 +39,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: flutter-actions/setup-flutter@v3
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          flutter-version: '3.29.3'
-          channel: stable
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Flutter
+        run: |
+          git clone https://github.com/flutter/flutter.git \
+            -b stable --depth=1 $HOME/flutter
+          echo "$HOME/flutter/bin" >> $GITHUB_PATH
 
       - name: Install dependencies
         run: flutter pub get
@@ -76,8 +82,9 @@ jobs:
       - name: Build Android App Bundle
         run: flutter build appbundle --release
 
-      # CONCEITO: Esta Action oficial do Google faz o upload do .aab para o Play Store.
-      # "internalsharing" = faixa interna — só testadores internos veem.
+      # CONCEITO: r0adkll/upload-google-play é uma Action da comunidade
+      # amplamente usada para fazer upload ao Play Store via API.
+      # "internal" = faixa interna — só testadores internos veem.
       # Você promove para alpha/beta/produção manualmente no Play Console.
       - name: Upload to Play Store (internal track)
         uses: r0adkll/upload-google-play@v1
@@ -86,5 +93,4 @@ jobs:
           packageName: br.com.lenin.canuto.ultimate_metronome_pro
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: internal
-          # status: completed = disponibiliza imediatamente para testadores internos
           status: completed

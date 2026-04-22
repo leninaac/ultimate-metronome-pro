@@ -16,8 +16,6 @@ on:
   pull_request:
     branches: [main]
 
-# CONCEITO: Um "job" é um grupo de passos que roda numa máquina isolada.
-# Jobs independentes podem rodar em paralelo. Aqui temos só um.
 jobs:
   test-and-analyze:
     name: Test & Analyze
@@ -31,13 +29,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # CONCEITO: suboshin/setup-flutter instala o Flutter SDK automaticamente.
-      # "with" passa parâmetros para a Action — aqui fixamos a versão do Flutter.
-      - name: Setup Flutter
-        uses: flutter-actions/setup-flutter@v3
+      # Java é necessário para o toolchain Android (Gradle roda em JVM).
+      # actions/setup-java é uma Action oficial do GitHub — sempre existe.
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          flutter-version: '3.29.3'
-          channel: stable
+          distribution: temurin
+          java-version: '21'
+
+      # CONCEITO: Em vez de depender de uma Action de terceiro (que pode
+      # sumir ou mudar de nome), instalamos o Flutter diretamente do repositório
+      # oficial. É o mesmo que fazer no seu computador, só que automatizado.
+      #
+      # git clone: baixa o SDK do Flutter (--depth=1 = só o último commit, mais rápido)
+      # -b stable: usa o canal estável
+      # echo ... >> $GITHUB_PATH: adiciona flutter/bin ao PATH da máquina virtual
+      #   (GITHUB_PATH é uma variável especial do GitHub Actions — tudo escrito
+      #    nesse arquivo fica disponível como PATH nos steps seguintes)
+      - name: Setup Flutter
+        run: |
+          git clone https://github.com/flutter/flutter.git \
+            -b stable --depth=1 $HOME/flutter
+          echo "$HOME/flutter/bin" >> $GITHUB_PATH
 
       # CONCEITO: "run" executa um comando shell diretamente na máquina virtual.
       # É exatamente o que você rodaria no seu terminal local.
@@ -45,7 +58,6 @@ jobs:
         run: flutter pub get
 
       # Verifica se o código tem erros ou warnings de qualidade.
-      # O "exit 1" implícito acontece se flutter analyze retornar erros.
       - name: Analyze
         run: flutter analyze lib/
 
