@@ -1,0 +1,89 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CD Android — Entrega Contínua para o Play Store
+#
+# CONCEITO: Este workflow só roda quando código chega ao main (após merge).
+# Ele assina o app e envia automaticamente para a faixa interna do Play Store,
+# de onde você promove manualmente para produção.
+#
+# PRÉ-REQUISITOS (secrets a cadastrar no GitHub):
+#   KEYSTORE_BASE64          → keystore em base64 (veja instruções abaixo)
+#   KEYSTORE_PASSWORD        → senha do keystore
+#   KEY_ALIAS                → alias da chave (do key.properties)
+#   KEY_PASSWORD             → senha da chave
+#   GOOGLE_PLAY_JSON_KEY     → JSON da service account do Google Play
+#
+# COMO GERAR O KEYSTORE_BASE64:
+#   base64 -i android/upload-keystore.jks | pbcopy
+#   (cola o resultado como secret no GitHub)
+#
+# COMO CRIAR O GOOGLE_PLAY_JSON_KEY:
+#   Play Console → Setup → API access → Create service account
+#   Permissão: "Release manager" → baixar JSON → colar como secret
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: CD Android
+
+on:
+  push:
+    branches: [main]
+  # CONCEITO: workflow_dispatch permite rodar manualmente pelo GitHub UI.
+  # Útil para testar o pipeline sem precisar fazer um commit real.
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy to Play Store
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: suboshin/setup-flutter@v1
+        with:
+          flutter-version: '3.29.3'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Roda os testes antes de qualquer build.
+      # Se os testes falharem, o deploy não acontece.
+      - name: Run tests
+        run: flutter test
+
+      # CONCEITO: secrets.KEYSTORE_BASE64 lê um "secret" cadastrado no GitHub.
+      # Secrets são variáveis criptografadas — nunca aparecem em logs.
+      # Aqui decodificamos o base64 e recriamos o arquivo .jks na máquina virtual.
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/upload-keystore.jks
+
+      # Cria o key.properties que o build.gradle.kts já sabe ler.
+      # Usamos os secrets para não expor as senhas no código.
+      - name: Create key.properties
+        run: |
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=../upload-keystore.jks
+          EOF
+
+      # Gera o App Bundle assinado (.aab) — formato preferido pelo Play Store.
+      # O --release ativa obfuscação e tree-shaking (já configurado no build.gradle).
+      - name: Build Android App Bundle
+        run: flutter build appbundle --release
+
+      # CONCEITO: Esta Action oficial do Google faz o upload do .aab para o Play Store.
+      # "internalsharing" = faixa interna — só testadores internos veem.
+      # Você promove para alpha/beta/produção manualmente no Play Console.
+      - name: Upload to Play Store (internal track)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
+          packageName: br.com.lenin.canuto.ultimate_metronome_pro
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          # status: completed = disponibiliza imediatamente para testadores internos
+          status: completed

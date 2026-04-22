@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CI — Integração Contínua
+#
+# CONCEITO: Este workflow garante que nenhum código quebrado entre no
+# repositório. Ele roda em toda tentativa de mudança (push e PR).
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: CI
+
+# CONCEITO: "on" define os gatilhos — quando este workflow é executado.
+# - push para main/develop: protege as branches principais
+# - pull_request para main: valida PRs antes do merge
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+# CONCEITO: Um "job" é um grupo de passos que roda numa máquina isolada.
+# Jobs independentes podem rodar em paralelo. Aqui temos só um.
+jobs:
+  test-and-analyze:
+    name: Test & Analyze
+    # CONCEITO: "runs-on" escolhe o sistema operacional da máquina virtual.
+    # ubuntu-latest é Linux, gratuito e rápido para Flutter sem iOS.
+    runs-on: ubuntu-latest
+
+    steps:
+      # CONCEITO: "uses" importa uma Action pronta do marketplace do GitHub.
+      # actions/checkout faz o clone do seu repositório na máquina virtual.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # CONCEITO: suboshin/setup-flutter instala o Flutter SDK automaticamente.
+      # "with" passa parâmetros para a Action — aqui fixamos a versão do Flutter.
+      - name: Setup Flutter
+        uses: suboshin/setup-flutter@v1
+        with:
+          flutter-version: '3.29.3'
+
+      # CONCEITO: "run" executa um comando shell diretamente na máquina virtual.
+      # É exatamente o que você rodaria no seu terminal local.
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Verifica se o código tem erros ou warnings de qualidade.
+      # O "exit 1" implícito acontece se flutter analyze retornar erros.
+      - name: Analyze
+        run: flutter analyze lib/
+
+      # Roda todos os testes. Se qualquer teste falhar, o step falha
+      # e o workflow inteiro é marcado como falho — impedindo o merge do PR.
+      - name: Test
+        run: flutter test --reporter=github
+        # --reporter=github: formata os erros de forma que o GitHub
+        # consegue anotar diretamente nas linhas do código no PR
