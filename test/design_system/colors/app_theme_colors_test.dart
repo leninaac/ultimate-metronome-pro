@@ -57,4 +57,36 @@ void main() {
       expect(result.accent, AppColorPalette.accentDark);
     });
   });
+
+  group('AppThemeColors.copyWith', () {
+    test('copyWith with no overrides returns equivalent colors', () {
+      final result = AppThemeColors.dark.copyWith();
+      expect(result.background, AppThemeColors.dark.background);
+      expect(result.accent, AppThemeColors.dark.accent);
+      expect(result.surface, AppThemeColors.dark.surface);
+    });
+
+    test('copyWith overrides only specified fields', () {
+      const newAccent = Color(0xFFFF0000);
+      final result = AppThemeColors.dark.copyWith(accent: newAccent);
+      expect(result.accent, newAccent);
+      // All other fields remain from original
+      expect(result.background, AppThemeColors.dark.background);
+      expect(result.surface, AppThemeColors.dark.surface);
+      expect(result.card, AppThemeColors.dark.card);
+    });
+
+    test('copyWith from light theme overrides multiple fields', () {
+      const newBackground = Color(0xFF001122);
+      const newTextPrimary = Color(0xFFAABBCC);
+      final result = AppThemeColors.light.copyWith(
+        background: newBackground,
+        textPrimary: newTextPrimary,
+      );
+      expect(result.background, newBackground);
+      expect(result.textPrimary, newTextPrimary);
+      // Untouched fields stay from light
+      expect(result.accent, AppThemeColors.light.accent);
+    });
+  });
 }

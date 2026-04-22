@@ -149,4 +149,107 @@ void main() {
       expect(state.timeSignature, '3/8');
     });
   });
+
+  group('MetronomeState.mutePattern — tertinas (5–8)', () {
+    test('subdivision 5 → [false, true, true]', () {
+      expect(const MetronomeState(subdivision: 5).mutePattern, [false, true, true]);
+    });
+
+    test('subdivision 6 → [true, false, true]', () {
+      expect(const MetronomeState(subdivision: 6).mutePattern, [true, false, true]);
+    });
+
+    test('subdivision 7 → [true, true, false]', () {
+      expect(const MetronomeState(subdivision: 7).mutePattern, [true, true, false]);
+    });
+
+    test('subdivision 8 → [false, true, false]', () {
+      expect(const MetronomeState(subdivision: 8).mutePattern, [false, true, false]);
+    });
+  });
+
+  group('MetronomeState.mutePattern — semicolcheias (10–15)', () {
+    test('subdivision 10 → [true, false, true, false]', () {
+      expect(
+        const MetronomeState(subdivision: 10).mutePattern,
+        [true, false, true, false],
+      );
+    });
+
+    test('subdivision 11 → [true, true, true, false]', () {
+      expect(
+        const MetronomeState(subdivision: 11).mutePattern,
+        [true, true, true, false],
+      );
+    });
+
+    test('subdivision 12 → [true, false, true, true]', () {
+      expect(
+        const MetronomeState(subdivision: 12).mutePattern,
+        [true, false, true, true],
+      );
+    });
+
+    test('subdivision 13 → [true, false, false, true]', () {
+      expect(
+        const MetronomeState(subdivision: 13).mutePattern,
+        [true, false, false, true],
+      );
+    });
+
+    test('subdivision 14 → [true, true, false, false]', () {
+      expect(
+        const MetronomeState(subdivision: 14).mutePattern,
+        [true, true, false, false],
+      );
+    });
+
+    test('subdivision 15 → [true, true, false, true]', () {
+      expect(
+        const MetronomeState(subdivision: 15).mutePattern,
+        [true, true, false, true],
+      );
+    });
+
+    test('out-of-range subdivision → default [true]', () {
+      expect(const MetronomeState(subdivision: 99).mutePattern, [true]);
+    });
+  });
+
+  group('MetronomeState.musicalTempo', () {
+    test('BPM 20 → grave', () {
+      expect(
+        const MetronomeState(bpm: 20).musicalTempo.label,
+        'Grave',
+      );
+    });
+
+    test('BPM 60 → adagio', () {
+      expect(
+        const MetronomeState(bpm: 60).musicalTempo.label,
+        'Adagio',
+      );
+    });
+
+    test('BPM 80 → andantino', () {
+      expect(
+        const MetronomeState(bpm: 80).musicalTempo.label,
+        'Andantino',
+      );
+    });
+
+    test('BPM 120 → allegro', () {
+      expect(
+        const MetronomeState(bpm: 120).musicalTempo.label,
+        'Allegro',
+      );
+    });
+
+    test('BPM 200 → prestissimo', () {
+      expect(
+        const MetronomeState(bpm: 200).musicalTempo.label,
+        'Prestissimo',
+      );
+    });
+  });
 }

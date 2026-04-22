@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:ultimate_metronome_pro/features/metronome/domain/constants/app_audios.dart';
 import 'package:ultimate_metronome_pro/design_system/strings/app_strings_portuguese.dart';
 import 'package:ultimate_metronome_pro/features/metronome/presentation/providers/metronome_notifier.dart';
@@ -18,6 +19,9 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
+  static const _privacyPolicyUrl =
+      'https://ultimate-metronome-pro.web.app/privacy-policy.html';
+
   static final _ticks = [
     (path: AppAudios.tick1Audio, label: '${AppStringsPortuguese.tick} 1'),
     (path: AppAudios.tick2Audio, label: '${AppStringsPortuguese.tick} 2'),
@@ -41,7 +45,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final themeMode =
-        ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
+        ref.watch(themeNotifierProvider).value ?? ThemeMode.system;
     final themeNotifier = ref.read(themeNotifierProvider.notifier);
 
     final metronome = ref.watch(metronomeNotifierProvider);
@@ -134,6 +138,35 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: AppSpacing.large(context)),
+
+                // ── Legal ───────────────────────────────────────────────
+                _SectionHeader(label: AppStringsPortuguese.legal),
+                SizedBox(height: AppSpacing.small(context)),
+                Card(
+                  color: Theme.of(context).cardColor,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.privacy_tip_outlined,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                    title: Text(
+                      AppStringsPortuguese.privacyPolicy,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.open_in_new,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.5),
+                    ),
+                    onTap: () => launchUrl(
+                      Uri.parse(_privacyPolicyUrl),
+                      mode: LaunchMode.externalApplication,
                     ),
                   ),
                 ),

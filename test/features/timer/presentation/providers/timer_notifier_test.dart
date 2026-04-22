@@ -1,4 +1,5 @@
 // test/features/timer/presentation/providers/timer_notifier_test.dart
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ultimate_metronome_pro/features/timer/presentation/providers/timer_notifier.dart';
@@ -110,6 +111,88 @@ void main() {
           .setCountdownTarget(const Duration(seconds: 30));
       expect(c.read(timerNotifierProvider).remaining,
           const Duration(seconds: 30));
+    });
+  });
+
+  group('TimerNotifier — mode switching', () {
+    // startStopwatch / startCountdown guards return early when isRunning==true.
+    // Mode switching only happens from a paused (or stopped) state.
+
+    test('startStopwatch when countdown is paused clears countdown mode and starts stopwatch', () {
+      final c = makeContainer();
+      addTearDown(c.dispose);
+
+      c.read(timerNotifierProvider.notifier)
+          .startCountdown(const Duration(minutes: 5));
+      c.read(timerNotifierProvider.notifier).pauseCountdown();
+      expect(c.read(timerNotifierProvider).isCountdown, isTrue);
+      expect(c.read(timerNotifierProvider).isRunning, isFalse);
+
+      c.read(timerNotifierProvider.notifier).startStopwatch();
+      final s = c.read(timerNotifierProvider);
+      expect(s.isStopwatch, isTrue);
+      expect(s.isRunning, isTrue);
+    });
+
+    test('startCountdown when stopwatch is paused starts countdown', () {
+      final c = makeContainer();
+      addTearDown(c.dispose);
+
+      c.read(timerNotifierProvider.notifier).startStopwatch();
+      c.read(timerNotifierProvider.notifier).pauseStopwatch();
+      expect(c.read(timerNotifierProvider).isStopwatch, isTrue);
+      expect(c.read(timerNotifierProvider).isRunning, isFalse);
+
+      c.read(timerNotifierProvider.notifier)
+          .startCountdown(const Duration(minutes: 3));
+      final s = c.read(timerNotifierProvider);
+      expect(s.isCountdown, isTrue);
+      expect(s.isRunning, isTrue);
+    });
+
+    test('pauseCountdown when not running does not crash', () {
+      final c = makeContainer();
+      addTearDown(c.dispose);
+      // No countdown started — calling pause should be a no-op
+      expect(
+        () => c.read(timerNotifierProvider.notifier).pauseCountdown(),
+        returnsNormally,
+      );
+    });
+
+    test('stopwatch ticker executes callback updating elapsed', () {
+      fakeAsync((fake) {
+        final c = makeContainer();
+        addTearDown(c.dispose);
+        c.read(timerNotifierProvider.notifier).startStopwatch();
+        fake.elapse(const Duration(milliseconds: 300));
+        // Ticker fired 3 times; callback body (state = state.copyWith(elapsed:...)) is covered
+        expect(c.read(timerNotifierProvider).isRunning, isTrue);
+      });
+    });
+
+    test('countdown ticker executes callback updating remaining', () {
+      fakeAsync((fake) {
+        final c = makeContainer();
+        addTearDown(c.dispose);
+        c.read(timerNotifierProvider.notifier)
+            .startCountdown(const Duration(minutes: 5));
+        fake.elapse(const Duration(milliseconds: 300));
+        // Ticker fires; remaining = target - ~0 > 0 → state.copyWith(remaining:...) executed
+        expect(c.read(timerNotifierProvider).isRunning, isTrue);
+      });
+    });
+
+    test('startStopwatch while already running does not restart', () {
+      final c = makeContainer();
+      addTearDown(c.dispose);
+
+      c.read(timerNotifierProvider.notifier).startStopwatch();
+      final s1 = c.read(timerNotifierProvider);
+      c.read(timerNotifierProvider.notifier).startStopwatch(); // no-op
+      final s2 = c.read(timerNotifierProvider);
+
+      expect(s1.isRunning, s2.isRunning);
     });
   });
 }

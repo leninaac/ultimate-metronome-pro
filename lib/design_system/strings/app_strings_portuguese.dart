@@ -93,6 +93,10 @@ class AppStringsPortuguese {
   // Sound selection
   static const String tick = 'Tick';
 
+  // Legal
+  static const String legal = 'Legal';
+  static const String privacyPolicy = 'Política de Privacidade';
+
   // Error Widget
   static const String errorAppTitle = 'Erro na Aplicação';
   static const String errorWidgetTitle = 'Erro';

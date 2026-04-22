@@ -39,26 +39,19 @@ class CustomAppBarWidget extends ConsumerWidget implements PreferredSizeWidget {
 
   Widget _buildThemeToggle(BuildContext context, WidgetRef ref) {
     final themeMode =
-        ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
+        ref.watch(themeNotifierProvider).value ?? ThemeMode.system;
     final iconColor = AppThemeColors.of(context).accent;
 
-    final IconData icon;
-    final String tooltipText;
-
-    switch (themeMode) {
-      case ThemeMode.light:
-        icon = Icons.light_mode_outlined;
-        tooltipText = AppStringsPortuguese.themeLightTooltip;
-        break;
-      case ThemeMode.dark:
-        icon = Icons.dark_mode_outlined;
-        tooltipText = AppStringsPortuguese.themeDarkTooltip;
-        break;
-      case ThemeMode.system:
-        icon = Icons.settings_brightness;
-        tooltipText = AppStringsPortuguese.themeSystemTooltip;
-        break;
-    }
+    final IconData icon = switch (themeMode) {
+      ThemeMode.light => Icons.light_mode_outlined,
+      ThemeMode.dark => Icons.dark_mode_outlined,
+      ThemeMode.system => Icons.settings_brightness,
+    };
+    final String tooltipText = switch (themeMode) {
+      ThemeMode.light => AppStringsPortuguese.themeLightTooltip,
+      ThemeMode.dark => AppStringsPortuguese.themeDarkTooltip,
+      ThemeMode.system => AppStringsPortuguese.themeSystemTooltip,
+    };
 
     return IconButton(
       icon: Icon(icon, color: iconColor),

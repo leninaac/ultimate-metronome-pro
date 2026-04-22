@@ -32,7 +32,7 @@ class _AppWidgetState extends ConsumerState<AppWidget> {
 
     final router = ref.watch(routerProvider);
     // AsyncNotifier: usa ThemeMode.system como fallback enquanto carrega.
-    final themeMode = ref.watch(themeNotifierProvider).valueOrNull ?? ThemeMode.system;
+    final themeMode = ref.watch(themeNotifierProvider).value ?? ThemeMode.system;
 
     return MaterialApp.router(
       title: AppStringsPortuguese.appTitle,

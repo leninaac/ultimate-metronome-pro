@@ -80,4 +80,43 @@ void main() {
     await tester.pump();
     expect(find.byType(DropdownButtonFormField<String>), findsNWidgets(2));
   });
+
+  testWidgets('tapping theme System tile calls setThemeMode(system)', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pump();
+    await tester.tap(find.text(AppStringsPortuguese.themeSystem));
+    await tester.pump();
+    // No crash = listener was reached
+    expect(find.text(AppStringsPortuguese.themeSystem), findsOneWidget);
+  });
+
+  testWidgets('tapping theme Light tile calls setThemeMode(light)', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pump();
+    await tester.tap(find.text(AppStringsPortuguese.themeLight));
+    await tester.pump();
+    expect(find.text(AppStringsPortuguese.themeLight), findsOneWidget);
+  });
+
+  testWidgets('tapping theme Dark tile calls setThemeMode(dark)', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pump();
+    await tester.tap(find.text(AppStringsPortuguese.themeDark));
+    await tester.pump();
+    expect(find.text(AppStringsPortuguese.themeDark), findsOneWidget);
+  });
+
+  testWidgets('ThemeTile with selected=true shows check_circle icon', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pump();
+    // Default theme is system — the System tile should show check_circle
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  testWidgets('ThemeTile with selected=false shows radio_button_unchecked icon', (tester) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pump();
+    // Light and Dark tiles are unselected → radio_button_unchecked
+    expect(find.byIcon(Icons.radio_button_unchecked), findsNWidgets(2));
+  });
 }

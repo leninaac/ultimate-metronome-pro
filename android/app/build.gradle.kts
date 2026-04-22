@@ -62,8 +62,8 @@ android {
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            // isMinifyEnabled = true
-            // isShrinkResources = true
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }
