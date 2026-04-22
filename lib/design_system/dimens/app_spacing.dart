@@ -22,10 +22,11 @@ class AppSpacing {
   }
 
   static double extraSmall(BuildContext context) => _scale(context, 4.0);
-  static double small(BuildContext context)      => _scale(context, 8.0);
-  static double medium(BuildContext context)     => _scale(context, 16.0);
-  static double large(BuildContext context)      => _scale(context, 24.0);
+
+  static double small(BuildContext context) => _scale(context, 8.0);
+  static double medium(BuildContext context) => _scale(context, 16.0);
+  static double large(BuildContext context) => _scale(context, 24.0);
   static double extraLarge(BuildContext context) => _scale(context, 32.0);
-  static double xxLarge(BuildContext context)    => _scale(context, 48.0);
-  static double huge(BuildContext context)       => _scale(context, 64.0);
+  static double xxLarge(BuildContext context) => _scale(context, 48.0);
+  static double huge(BuildContext context) => _scale(context, 64.0);
 }

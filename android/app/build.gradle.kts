@@ -12,8 +12,9 @@ plugins {
 
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("key.properties")
+val hasKeystore = localPropertiesFile.exists()
 
-if (localPropertiesFile.exists()) {
+if (hasKeystore) {
     localPropertiesFile.inputStream().use { input ->
         localProperties.load(input)
     }
@@ -33,12 +34,14 @@ android {
         jvmTarget = JavaVersion.VERSION_21.toString()
     }
 
-    signingConfigs {
-        create("release") {
-            storeFile = file(localProperties.getProperty("storeFile"))
-            storePassword = localProperties.getProperty("storePassword")
-            keyAlias = localProperties.getProperty("keyAlias")
-            keyPassword = localProperties.getProperty("keyPassword")
+    if (hasKeystore) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(localProperties.getProperty("storeFile"))
+                storePassword = localProperties.getProperty("storePassword")
+                keyAlias = localProperties.getProperty("keyAlias")
+                keyPassword = localProperties.getProperty("keyPassword")
+            }
         }
     }
 
@@ -56,11 +59,11 @@ android {
 
     buildTypes {
         getByName("release") {
-            // 4. Aplica a configuração de assinatura de produção
-            signingConfig = signingConfigs.getByName("release")
-            // Opcional: Adicionar otimizações
-            // isMinifyEnabled = true
-            // isShrinkResources = true
+            if (hasKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }

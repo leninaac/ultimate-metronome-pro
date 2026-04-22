@@ -3,5 +3,5 @@ class AppFonts {
 
   static const String modernSansFont = 'Modern Sans';
 
-  static String montserratFont = 'Montserrat';
+  static const String montserratFont = 'Montserrat';
 }
